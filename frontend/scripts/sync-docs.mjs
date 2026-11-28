@@ -27,7 +27,7 @@ const sources = new Map();
 sources.set("index", { file: "README.md", source: "README.md" });
 sources.set("how-it-works", { file: "docs/ARCHITECTURE.md", source: "docs/ARCHITECTURE.md" });
 for (const file of readdirSync(path.join(root, "docs"))) {
-  if (!file.endsWith(".md")) continue;
+  if (!file.endsWith(".md") || file === "FRONTEND.md") continue;
   const slug = file.replace(/\.md$/, "").toLowerCase();
   sources.set(slug, { file: `docs/${file}`, source: `docs/${file}` });
 }
@@ -54,14 +54,6 @@ This page is part of the rendered frontend docs. It has no separate source file 
 function titleOf(markdown, fallback) {
   const match = markdown.match(/^#\s+(.+)$/m);
   return match?.[1]?.trim() || fallback;
-}
-
-function slugifyHeading(value) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
 }
 
 function rewrite(markdown, source) {
