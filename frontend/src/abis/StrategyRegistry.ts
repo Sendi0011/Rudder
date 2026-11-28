@@ -878,5 +878,42 @@ export const StrategyRegistryAbi = [
     "type": "error",
     "name": "UnknownStrategy",
     "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ZeroDailyNavLossBudget",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DailyNavLossBudgetTooHigh",
+    "inputs": [
+      {
+        "name": "budget",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "cap",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NavLossFloorExceedsBudget",
+    "inputs": [
+      {
+        "name": "floor",
+        "type": "int24",
+        "internalType": "int24"
+      },
+      {
+        "name": "budget",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
   }
 ] as const;
