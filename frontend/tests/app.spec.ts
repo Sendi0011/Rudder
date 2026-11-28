@@ -75,6 +75,17 @@ test("non-docs pages avoid the old jargon", async ({ page }) => {
   }
 });
 
+test("curator wizard and console are reachable from one page", async ({ page }) => {
+  await page.goto("/for-curators/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("For curators.");
+  await expect(page.getByRole("heading", { name: "Pick your range limits" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tier 1" })).toBeVisible();
+  await expect(page.getByText("These values pass the local checks", { exact: false })).toBeVisible();
+  await page.getByRole("tab", { name: "Manage strategies" }).click();
+  await expect(page.getByRole("heading", { name: "Strategy controls" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Limits" }).first()).toBeVisible();
+});
+
 test("technical tables explain their headers", async ({ page }) => {
   for (const path of ["/vaults/0/", "/evidence/", "/contracts/"]) {
     await page.goto(path);
