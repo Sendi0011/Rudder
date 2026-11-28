@@ -43,4 +43,4 @@ Kept short and current.
 
 ---
 
-Rendered from commit 1d00a33f16fb0d270836a1fd8e8984523363f352 · [View source](https://github.com/Sendi0011/Rudder/blob/1d00a33f16fb0d270836a1fd8e8984523363f352/docs/OPEN_QUESTIONS.md)
+Rendered from commit ref main · [View source](https://github.com/Sendi0011/Rudder/blob/main/docs/OPEN_QUESTIONS.md)

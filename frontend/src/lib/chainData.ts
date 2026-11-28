@@ -7,11 +7,12 @@ import { RudderHookAbi } from "@/abis/RudderHook";
 import { RudderVaultAbi } from "@/abis/RudderVault";
 import { StrategyRegistryAbi } from "@/abis/StrategyRegistry";
 import { addresses, CHAIN_ID, poolKey } from "@/lib/chain";
+import { deploymentBlock } from "@/lib/network";
 import { snapshot } from "@/lib/snapshot";
 import type { ChainSnapshot, Curator, Envelope, RebalanceRecord } from "@/lib/types";
 import { readTwapAtOffset } from "@/lib/vaultData";
 
-const DEPLOYMENT_BLOCK = 68_669_835n;
+const DEPLOYMENT_BLOCK = deploymentBlock("strategyRegistry");
 const MAX_LOG_BLOCKS = 1000n;
 const MAX_LOG_HISTORY = 80_000n;
 

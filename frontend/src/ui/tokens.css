@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+
+  --ui-paper: #EAEFF2;
+  --ui-ink: #14253A;
+  --ui-slate: #5F7285;
+  --ui-sea-glass: #BCD8D1;
+  --ui-cobalt: #2C4BD6;
+  --ui-cobalt-deep: #223AAE;
+  --ui-signal: #D2392B;
+  --ui-signal-deep: #AE2B20;
+  --ui-success: #27674B;
+  --ui-success-deep: #1E553E;
+  --ui-warning: #8A5B12;
+  --ui-warning-deep: #6E4710;
+
+  --ui-rule: #C7D0D7;
+  --ui-rule-strong: #A8B6C1;
+  --ui-wash: #F6F8F9;
+  --ui-wash-strong: #DDE5EA;
+  --ui-cobalt-wash: #E9EDFB;
+  --ui-sea-wash: #E6F2ED;
+  --ui-signal-wash: #F9E9E7;
+  --ui-warning-wash: #F6EEDC;
+  --ui-success-wash: #E7F1EA;
+  --ui-overlay: #14253A70;
+  --ui-on-dark: #F5F8F9;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-11: 44px;
+  --space-12: 48px;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --ui-font-ui: "IBM Plex Sans", Arial, sans-serif;
+  --ui-font-display: "Bricolage Grotesque", "IBM Plex Sans", Arial, sans-serif;
+  --ui-leading-tight: 1.12;
+  --ui-leading-body: 1.55;
+  --ui-tracking-label: 0.1em;
+  --ui-numeric-features: "tnum" 1, "lnum" 1;
+}
+
+.ui-numeric,
+.ui-number-input__control,
+.ui-table__cell--num,
+.ui-table__sort-mark,
+.ui-stat__value,
+.ui-stepper__index,
+.ui-tx-status__hash {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: var(--ui-numeric-features);
+}

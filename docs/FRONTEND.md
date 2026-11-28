@@ -1,6 +1,12 @@
 # Frontend
 
-The frontend is a Next.js App Router application. Route sections read on-chain state through wagmi and viem using typed ABIs from `src/abis` and a shared contract layer in `src/lib/strategyRegistry.ts`, `src/lib/vaultFactory.ts`, `src/lib/rudderVault.ts`, `src/lib/vaultMigrator.ts`, and `src/lib/rudderHook.ts`. The routes are `/`, `/vaults`, `/vaults/[id]`, `/deposits`, `/for-curators` (register wizard and console), `/contracts`, `/try`, `/proof`, `/evidence`, and `/docs`. Write actions simulate the transaction before signing and decode known reverts through the error catalog.
+The frontend is a Next.js App Router application. Route sections read on-chain state through wagmi and viem using typed ABIs from `src/abis` and a shared contract layer in `src/lib/contracts`. The routes are `/`, `/vaults`, `/vaults/[id]`, `/deposits`, `/for-curators` (register wizard and console), `/contracts`, `/try`, `/proof`, `/evidence`, and `/docs`. Write actions simulate the transaction before signing and decode known reverts through the error catalog.
+
+## UI foundation
+
+Shared tokens and controls live in `src/ui/tokens.css`, `src/ui/components.css`, and the components exported from `src/ui`. The shell uses those controls for the header, footer, chain status bar, wallet connection, 404 page, and error boundary. Write flows use `src/lib/transactions.ts`, which simulates, signs from the browser wallet, waits for confirmation, records local history, and maps custom errors to plain language. `src/lib/errors.ts` holds 70 messages and a unit test fails when a custom error in the five ABIs has no message.
+
+Deployment blocks and the deployed commit hash are recorded in `contracts/deployments.json` from the receipts listed in `docs/DEPLOYMENTS.md`. The header reads the chain id and latest block; when live reads fail, route data falls back to the recorded snapshot and the status bar names the reason. The standalone `/proof` route reads raw calldata and does not connect a wallet.
 
 ## ABI coverage
 

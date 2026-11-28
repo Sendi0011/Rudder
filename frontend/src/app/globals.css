@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #e9edf1;
-  --color-ink: #14253a;
-  --color-slate: #5d6f81;
-  --color-rule: #c8d1d9;
-  --color-accent: #2c4bd6;
-  --color-accent-hover: #1f3ab0;
-  --color-accent-wash: #eef1fb;
+  --color-paper: #EAEFF2;
+  --color-ink: #14253A;
+  --color-slate: #5F7285;
+  --color-rule: #C7D0D7;
+  --color-accent: #2C4BD6;
+  --color-accent-hover: #223AAE;
+  --color-accent-wash: #E9EDFB;
   --font-sans: "IBM Plex Sans", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-serif: "Bricolage Grotesque", Georgia, serif;
@@ -90,6 +90,50 @@ button:disabled {
   text-decoration: none;
 }
 
+.logo-image {
+  display: inline-flex;
+  align-items: center;
+}
+
+.logo-image img {
+  display: block;
+  width: auto;
+  max-width: 7rem;
+  height: 1.75rem;
+}
+
+.status-bar {
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--ui-wash);
+}
+
+.status-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  min-height: 2.25rem;
+  flex-wrap: wrap;
+  padding-block: 0.375rem;
+  color: var(--color-slate);
+  font-size: 0.75rem;
+}
+
+.status-bar__item {
+  white-space: nowrap;
+}
+
+.status-bar__notice {
+  margin-left: auto;
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-bar__alert {
+  color: var(--ui-signal-deep);
+  font-weight: 600;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -114,7 +158,25 @@ button:disabled {
 .header-wallet {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   min-height: 2.5rem;
+}
+
+.header-wallet__buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.network-badge {
+  color: var(--color-slate);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.network-badge--wrong {
+  color: var(--ui-signal-deep);
+  font-weight: 600;
 }
 
 .site-footer {
@@ -157,6 +219,35 @@ button:disabled {
   color: var(--color-slate);
   font-size: 0.8125rem;
   line-height: 1.6;
+}
+
+.tx-history {
+  min-width: 0;
+}
+
+.tx-history__panel {
+  max-width: 32rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--color-rule);
+  background: var(--ui-wash);
+  padding: 0.75rem;
+}
+
+.tx-history__list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-history__label {
+  margin: 0 0 0.25rem;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 main {

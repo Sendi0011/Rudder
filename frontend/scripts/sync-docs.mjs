@@ -11,7 +11,7 @@ function git(args) {
   return execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 }
 
-const commit = git(["rev-parse", "HEAD"]);
+const sourceRef = process.env.DOCS_SOURCE_REF || "main";
 const origin = git(["remote", "get-url", "origin"])
   .replace(/^git@github.com:/, "https://github.com/")
   .replace(/\.git$/, "");
@@ -67,9 +67,9 @@ function rewrite(markdown, source) {
       return `${bang}[${label}](/docs/${slug}/${hash})`;
     }
     if (clean.endsWith(".md")) {
-      return `${bang}[${label}](${origin}/blob/${commit}/${resolved}${hash})`;
+      return `${bang}[${label}](${origin}/blob/${sourceRef}/${resolved}${hash})`;
     }
-    return `${bang}[${label}](${origin}/raw/${commit}/${resolved}${hash})`;
+    return `${bang}[${label}](${origin}/raw/${sourceRef}/${resolved}${hash})`;
   });
 
   output = output
@@ -77,7 +77,7 @@ function rewrite(markdown, source) {
     .replace(/claim:RUD-\d+/g, "")
     .replace(/[ \t]+$/gm, "");
 
-  return `${output.trimEnd()}\n\n---\n\nRendered from commit ${commit} · [View source](${origin}/blob/${commit}/${source})\n`;
+  return `${output.trimEnd()}\n\n---\n\nRendered from commit ref ${sourceRef} · [View source](${origin}/blob/${sourceRef}/${source})\n`;
 }
 
 rmSync(contentDir, { recursive: true, force: true });
@@ -95,4 +95,4 @@ for (const [slug, entry] of sources) {
 }
 
 writeFileSync(path.join(contentDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`rendered ${manifest.length} docs from ${commit.slice(0, 7)}`);
+console.log(`rendered ${manifest.length} docs from ${sourceRef}`);
