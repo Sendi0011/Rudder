@@ -98,6 +98,17 @@ test("vault table sorts and detail exposes wallet-only actions", async ({ page }
   await expect(page.getByRole("dialog").getByText("Wallet check")).toBeVisible();
 });
 
+test("contracts page exposes state, bindings, owner controls and activity", async ({ page }) => {
+  await page.goto("/contracts/");
+  await expect(page.getByRole("heading", { name: "Contract state" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deployed addresses" })).toBeVisible();
+  await expect(page.getByText("Owner controls", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pause state" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "On-chain activity" })).toBeVisible();
+  await expect(page.getByText("Changing the factory binding is not offered here", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh activity" })).toBeVisible();
+});
+
 test("technical tables explain their headers", async ({ page }) => {
   for (const path of ["/vaults/0/", "/evidence/", "/contracts/"]) {
     await page.goto(path);
