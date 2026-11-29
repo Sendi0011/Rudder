@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   { path: "/", heading: "Trust the rules, not the manager." },
-  { path: "/vaults/", heading: "Pick a curator." },
-  { path: "/vaults/0/", heading: "Curator 0x" },
+  { path: "/vaults/", heading: "Pick a vault." },
+  { path: "/vaults/0/", heading: "Vault 0" },
   { path: "/deposits/", heading: "Your deposits." },
   { path: "/for-curators/", heading: "For curators." },
   { path: "/proof/", heading: "Try to break the rules." },

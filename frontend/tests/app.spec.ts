@@ -86,6 +86,18 @@ test("curator wizard and console are reachable from one page", async ({ page }) 
   await expect(page.getByRole("tab", { name: "Limits" }).first()).toBeVisible();
 });
 
+test("vault table sorts and detail exposes wallet-only actions", async ({ page }) => {
+  await page.goto("/vaults/");
+  await expect(page.getByRole("columnheader", { name: "Return vs holding" })).toBeVisible();
+  await page.getByRole("button", { name: /Fee cap/ }).click();
+  await expect(page.locator("th[aria-sort='descending']")).toContainText("Fee cap");
+  await page.goto("/vaults/0/");
+  await expect(page.getByRole("heading", { name: "Keep the ranking current" })).toBeVisible();
+  await page.getByRole("button", { name: "Deposit", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Wallet check")).toBeVisible();
+});
+
 test("technical tables explain their headers", async ({ page }) => {
   for (const path of ["/vaults/0/", "/evidence/", "/contracts/"]) {
     await page.goto(path);
