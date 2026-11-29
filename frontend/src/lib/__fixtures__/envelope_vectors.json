@@ -1,0 +1,485 @@
+{
+  "valid": [
+    {
+      "name": "seed conservative",
+      "envelope": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "name": "seed balanced",
+      "envelope": {
+        "maxRangeWidth": 2400,
+        "maxCenterShift": 1200,
+        "maxTwapDistanceTicks": 2400,
+        "minRebalanceInterval": 1800,
+        "maxPriceImpactBps": 500,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 500
+      }
+    },
+    {
+      "name": "seed aggressive",
+      "envelope": {
+        "maxRangeWidth": 4800,
+        "maxCenterShift": 2400,
+        "maxTwapDistanceTicks": 4800,
+        "minRebalanceInterval": 600,
+        "maxPriceImpactBps": 1000,
+        "maxNavLossBps": -200,
+        "maxDailyNavLossBps": 1000
+      }
+    },
+    {
+      "name": "protocol boundaries",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 1,
+        "maxPriceImpactBps": 10000,
+        "maxNavLossBps": -500,
+        "maxDailyNavLossBps": 1000
+      }
+    },
+    {
+      "name": "minimum positive values",
+      "envelope": {
+        "maxRangeWidth": 1,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 1,
+        "maxPriceImpactBps": 0,
+        "maxNavLossBps": 0,
+        "maxDailyNavLossBps": 1
+      }
+    },
+    {
+      "name": "half budget boundary",
+      "envelope": {
+        "maxRangeWidth": 100,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 60,
+        "maxPriceImpactBps": 50,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 100
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "zero range width",
+      "envelope": {
+        "maxRangeWidth": 0,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "range width"
+    },
+    {
+      "name": "negative range width",
+      "envelope": {
+        "maxRangeWidth": -1,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "range width"
+    },
+    {
+      "name": "negative center shift",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": -1,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "center shift"
+    },
+    {
+      "name": "negative twap distance",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": -1,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "twap distance"
+    },
+    {
+      "name": "zero rebalance interval",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 0,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "rebalance interval"
+    },
+    {
+      "name": "price impact above cap",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 10001,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "price impact"
+    },
+    {
+      "name": "positive nav loss floor",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": 1,
+        "maxDailyNavLossBps": 200
+      },
+      "error": "nav loss floor"
+    },
+    {
+      "name": "nav loss floor below -500",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -501,
+        "maxDailyNavLossBps": 1000
+      },
+      "error": "below -500"
+    },
+    {
+      "name": "zero daily budget",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 0
+      },
+      "error": "daily nav loss budget"
+    },
+    {
+      "name": "daily budget above 1000",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 1001
+      },
+      "error": "at most 1000"
+    },
+    {
+      "name": "floor magnitude above half budget",
+      "envelope": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 500,
+        "maxTwapDistanceTicks": 2000,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 199
+      },
+      "error": "half the daily budget"
+    }
+  ],
+  "tighter": [
+    {
+      "current": {
+        "maxRangeWidth": 2400,
+        "maxCenterShift": 1200,
+        "maxTwapDistanceTicks": 2400,
+        "minRebalanceInterval": 1800,
+        "maxPriceImpactBps": 500,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 500
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 4800,
+        "maxCenterShift": 2400,
+        "maxTwapDistanceTicks": 4800,
+        "minRebalanceInterval": 600,
+        "maxPriceImpactBps": 1000,
+        "maxNavLossBps": -200,
+        "maxDailyNavLossBps": 1000
+      },
+      "next": {
+        "maxRangeWidth": 2400,
+        "maxCenterShift": 1200,
+        "maxTwapDistanceTicks": 2400,
+        "minRebalanceInterval": 1800,
+        "maxPriceImpactBps": 500,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 500
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 1,
+        "maxPriceImpactBps": 10000,
+        "maxNavLossBps": -500,
+        "maxDailyNavLossBps": 1000
+      },
+      "next": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 1,
+        "maxPriceImpactBps": 10000,
+        "maxNavLossBps": -500,
+        "maxDailyNavLossBps": 1000
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 500,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 100,
+        "minRebalanceInterval": 7200,
+        "maxPriceImpactBps": 100,
+        "maxNavLossBps": 0,
+        "maxDailyNavLossBps": 100
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 60,
+        "maxPriceImpactBps": 100,
+        "maxNavLossBps": -500,
+        "maxDailyNavLossBps": 1000
+      },
+      "next": {
+        "maxRangeWidth": 1000,
+        "maxCenterShift": 0,
+        "maxTwapDistanceTicks": 0,
+        "minRebalanceInterval": 60,
+        "maxPriceImpactBps": 100,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 200
+      }
+    }
+  ],
+  "notTighter": [
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 2400,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 700,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1300,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 1800,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 300,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -100,
+        "maxDailyNavLossBps": 200
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 300
+      }
+    },
+    {
+      "current": {
+        "maxRangeWidth": 1200,
+        "maxCenterShift": 600,
+        "maxTwapDistanceTicks": 1200,
+        "minRebalanceInterval": 3600,
+        "maxPriceImpactBps": 200,
+        "maxNavLossBps": -50,
+        "maxDailyNavLossBps": 200
+      },
+      "next": {
+        "maxRangeWidth": 600,
+        "maxCenterShift": 700,
+        "maxTwapDistanceTicks": 100,
+        "minRebalanceInterval": 7200,
+        "maxPriceImpactBps": 100,
+        "maxNavLossBps": 0,
+        "maxDailyNavLossBps": 100
+      }
+    }
+  ]
+}

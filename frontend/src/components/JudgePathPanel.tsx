@@ -57,7 +57,8 @@ export default function JudgePathPanel() {
       <ChainStatus {...data} />
       {!isConnected ? (
         <p className="mt-6 border-y border-rule py-4 text-sm">
-          Connect a browser wallet from the header. The app never asks for a key.
+          Connect a browser wallet from the header to sign the write steps. No key is requested or
+          stored here.
         </p>
       ) : null}
       {wrongChain ? (
@@ -78,12 +79,14 @@ export default function JudgePathPanel() {
           <h2 className="text-lg font-semibold">Fund</h2>
           <h3 className="mt-1 text-xl">Mint test tokens</h3>
           <p className="mt-2 max-w-2xl text-sm text-slate">
-            The test tokens are on Unichain Sepolia and have no value. Your wallet signs two mint calls.
+            Public mint on Unichain Sepolia; these tokens have no value. Your wallet signs two mint
+            calls.
           </p>
           <button
             type="button"
             className="button mt-4"
             disabled={!isConnected || wrongChain || busy}
+            aria-busy={busy}
             onClick={() => void mint()}
           >
             {busy ? "Mint…" : "Mint"}
@@ -93,8 +96,8 @@ export default function JudgePathPanel() {
           <h2 className="text-lg font-semibold">Try</h2>
           <h3 className="mt-1 text-xl">Deposit into a vault</h3>
           <p className="mt-2 max-w-2xl text-sm text-slate">
-            Approve each token if needed, then deposit into strategy 0. The same drawer can withdraw
-            your shares later.
+            Approve each token if needed, then deposit into strategy 0. Your wallet signs each step;
+            the same drawer can withdraw your shares later.
           </p>
           <button
             type="button"
@@ -109,8 +112,8 @@ export default function JudgePathPanel() {
           <h2 className="text-lg font-semibold">Prove</h2>
           <h3 className="mt-1 text-xl">Watch a rejected rebalance</h3>
           <p className="mt-2 max-w-2xl text-sm text-slate">
-            A live simulation calls the deployed vault as the curator, with a range deliberately outside
-            the published limits. Nothing is signed or broadcast.
+            For a read-only check before any wallet prompt, simulate a curator call with a range
+            outside the published limits. Nothing is signed or broadcast.
           </p>
           <Link className="button-secondary mt-4 inline-flex" href="/proof/">
             Simulate rebalance
@@ -120,7 +123,7 @@ export default function JudgePathPanel() {
           <h2 className="text-lg font-semibold">Exit</h2>
           <h3 className="mt-1 text-xl">Withdraw and inspect</h3>
           <p className="mt-2 max-w-2xl text-sm text-slate">
-            Withdraw shares or open your deposits to see unclaimed fees and migration permission.
+            Withdraw shares or open your deposits to inspect fees and migration permission.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button
@@ -139,7 +142,7 @@ export default function JudgePathPanel() {
       </div>
 
       {notice ? (
-        <p className="mt-6 text-sm text-ink" role="status">
+        <p className="mt-6 text-sm text-ink" role={notice.ok ? "status" : "alert"}>
           {notice.text}{" "}
           {notice.hash ? (
             <Link className="underline" href={explorerTx(notice.hash)} target="_blank" rel="noreferrer">
@@ -152,8 +155,8 @@ export default function JudgePathPanel() {
       <div className="mt-12 border-t border-rule pt-6">
         <h2 className="text-xl">Recorded chain state</h2>
         <p className="mt-2 max-w-2xl text-sm text-slate">
-          If a read fails, the app shows this recorded state instead of invented numbers. It was
-          captured at {snapshot.recordedAt} from a read-only RPC.
+          Live reads run first. If a read fails, these values replace missing numbers instead of
+          guessing; this snapshot was captured at {snapshot.recordedAt} from a read-only RPC.
         </p>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           <div>
@@ -178,7 +181,7 @@ export default function JudgePathPanel() {
           </div>
           <div>
             <dt className="text-slate">Average price</dt>
-            <dd className="numeric">{snapshot.twap[0]?.tick ?? "--"} ticks</dd>
+            <dd className="numeric">{formatCount(snapshot.twap[0]?.tick)} ticks</dd>
           </div>
         </dl>
       </div>

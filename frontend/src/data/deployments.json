@@ -5,5 +5,17 @@
   "strategyRegistry": "0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3",
   "vaultFactory": "0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b",
   "vaultImplementation": "0x8A4e537889725c4A90F652657a9911B07D85FCb1",
-  "vaultMigrator": "0xD8bd8901d773F877b99d9e062435fA86C9eb2b91"
+  "vaultMigrator": "0xD8bd8901d773F877b99d9e062435fA86C9eb2b91",
+  "deployedCommit": "5b32e45",
+  "blocks": {
+    "strategyRegistry": 68669835,
+    "vaultImplementation": 68669839,
+    "rudderHook": 68669845,
+    "vaultFactory": 68669848,
+    "hookSetVaultFactory": 68669851,
+    "registrySetFactory": 68669854,
+    "vaultMigrator": null,
+    "seedStart": 68670281,
+    "activityStart": 68670723
+  }
 }

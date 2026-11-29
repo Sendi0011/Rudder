@@ -1,6 +1,31 @@
 {
   "source": "contracts/src/RudderVault.sol and contracts/src/libraries/EnvelopeLib.sol at deployment commit aabf306",
   "note": "The checked-out Foundry artifacts predate the daily loss budget. These fragments are merged by scripts/generate-abis.mjs so the generated ABI matches the deployed bytecode.",
+  "StrategyRegistry": {
+    "abi": [
+      {
+        "type": "error",
+        "name": "ZeroDailyNavLossBudget",
+        "inputs": []
+      },
+      {
+        "type": "error",
+        "name": "DailyNavLossBudgetTooHigh",
+        "inputs": [
+          { "name": "budget", "type": "uint32", "internalType": "uint32" },
+          { "name": "cap", "type": "uint32", "internalType": "uint32" }
+        ]
+      },
+      {
+        "type": "error",
+        "name": "NavLossFloorExceedsBudget",
+        "inputs": [
+          { "name": "floor", "type": "int24", "internalType": "int24" },
+          { "name": "budget", "type": "uint32", "internalType": "uint32" }
+        ]
+      }
+    ]
+  },
   "RudderVault": {
     "abi": [
       {

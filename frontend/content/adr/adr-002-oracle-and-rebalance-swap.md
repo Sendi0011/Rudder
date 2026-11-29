@@ -56,4 +56,4 @@ allowed to add liquidity through the hook.
 
 ---
 
-Rendered from commit 1d00a33f16fb0d270836a1fd8e8984523363f352 · [View source](https://github.com/Sendi0011/Rudder/blob/1d00a33f16fb0d270836a1fd8e8984523363f352/docs/adr/ADR-002-oracle-and-rebalance-swap.md)
+Rendered from commit ref main · [View source](https://github.com/Sendi0011/Rudder/blob/main/docs/adr/ADR-002-oracle-and-rebalance-swap.md)

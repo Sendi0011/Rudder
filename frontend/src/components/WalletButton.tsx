@@ -1,8 +1,8 @@
 "use client";
 
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
-import { shortAddress } from "@/lib/chain";
-import { unichainSepolia } from "@/lib/chain";
+import { Button } from "@/ui";
+import { shortAddress, unichainSepolia } from "@/lib/chain";
 
 export default function WalletButton() {
   const { address, chainId, isConnected } = useAccount();
@@ -21,10 +21,10 @@ export default function WalletButton() {
       : shortAddress(address);
 
   return (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        className="button-secondary"
+    <div className="header-wallet__buttons">
+      <Button
+        variant="secondary"
+        size="sm"
         disabled={isConnecting || isSwitching}
         onClick={() => {
           if (!isConnected) {
@@ -36,11 +36,11 @@ export default function WalletButton() {
         }}
       >
         {label}
-      </button>
+      </Button>
       {isConnected ? (
-        <button type="button" className="button-secondary" onClick={() => disconnect()}>
+        <Button variant="quiet" size="sm" onClick={() => disconnect()}>
           Disconnect
-        </button>
+        </Button>
       ) : null}
     </div>
   );

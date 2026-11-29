@@ -11,10 +11,6 @@ const uiRoutes = [
   "/contracts/",
   "/try/",
   "/docs/",
-  "/curators/",
-  "/positions/",
-  "/console/",
-  "/protocol/",
 ];
 
 test("home exposes the simplified entry points and footer docs link", async ({ page }) => {
@@ -49,7 +45,7 @@ test("proof page offers a signature-free simulation", async ({ page }) => {
 test("try path includes mint, recorded state and no key input", async ({ page }) => {
   await page.goto("/try/");
   await expect(page.getByRole("button", { name: "Mint", exact: true })).toBeVisible();
-  await expect(page.getByText("Recorded chain state")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recorded chain state" })).toBeVisible();
   expect(await page.locator('input[type="password"]').count()).toBe(0);
 });
 
@@ -73,6 +69,40 @@ test("non-docs pages avoid the old jargon", async ({ page }) => {
     const text = await page.locator("body").innerText();
     expect(text).not.toMatch(/\b(envelope|alpha|guard)\b/i);
   }
+});
+
+test("curator wizard and console are reachable from one page", async ({ page }) => {
+  await page.goto("/for-curators/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("For curators.");
+  await expect(page.getByRole("heading", { name: "Pick your range limits" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tier 1" })).toBeVisible();
+  await expect(page.getByText("These values pass the local checks", { exact: false })).toBeVisible();
+  await page.getByRole("tab", { name: "Manage strategies" }).click();
+  await expect(page.getByRole("heading", { name: "Strategy controls" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Limits" }).first()).toBeVisible();
+});
+
+test("vault table sorts and detail exposes wallet-only actions", async ({ page }) => {
+  await page.goto("/vaults/");
+  await expect(page.getByRole("columnheader", { name: "Return vs holding" })).toBeVisible();
+  await page.getByRole("button", { name: /Fee cap/ }).click();
+  await expect(page.locator("th[aria-sort='descending']")).toContainText("Fee cap");
+  await page.goto("/vaults/0/");
+  await expect(page.getByRole("heading", { name: "Keep the ranking current" })).toBeVisible();
+  await page.getByRole("button", { name: "Deposit", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Wallet check")).toBeVisible();
+});
+
+test("contracts page exposes state, bindings, owner controls and activity", async ({ page }) => {
+  await page.goto("/contracts/");
+  await expect(page.getByRole("heading", { name: "Contract state" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deployed addresses" })).toBeVisible();
+  await expect(page.getByText("Owner controls", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pause state" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "On-chain activity" })).toBeVisible();
+  await expect(page.getByText("Changing the factory binding is not offered here", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh activity" })).toBeVisible();
 });
 
 test("technical tables explain their headers", async ({ page }) => {

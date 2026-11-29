@@ -101,7 +101,7 @@ export default function ProofPanel() {
       setOutcome({
         ok: true,
         title: "Simulation accepted",
-        detail: "This call passed the live vault checks. Nothing was signed or broadcast.",
+        detail: "This call passed the deployed vault checks. Nothing was signed, and chain state did not change.",
       });
     } catch (error) {
       const cause = error as { data?: unknown; cause?: { data?: unknown } };
@@ -133,8 +133,9 @@ export default function ProofPanel() {
         <ChainStatus {...data} />
       </div>
       <p className="mt-6 max-w-2xl text-slate">
-        This page simulates a curator rebalance against the deployed vault. No wallet is connected, no
-        key is requested, and no transaction is signed or sent.
+        This page simulates a curator rebalance against a deployed vault. No wallet is connected, no
+        key is requested, and no transaction is signed or sent. Simulation does not change chain
+        state.
       </p>
       {isError ? <ErrorPanel message="The live read failed." onRetry={() => void refetch()} /> : null}
       {!curator ? <EmptyPanel message="No strategies are registered." /> : null}
@@ -178,7 +179,13 @@ export default function ProofPanel() {
                 />
               </label>
               <div className="flex items-end">
-                <button type="button" className="button" disabled={busy} onClick={() => void simulate()}>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  aria-busy={busy}
+                  onClick={() => void simulate()}
+                >
                   {busy ? "Simulating…" : "Simulate rebalance"}
                 </button>
               </div>
@@ -216,8 +223,8 @@ export default function ProofPanel() {
             </div>
           ) : null}
           <p className="mt-8 border-t border-rule pt-4 text-xs text-slate">
-            The pre-filled range is deliberately outside the published limit so the live simulation
-            demonstrates a rejection. Change the ticks and simulate again to see an accepted call.
+            The pre-filled ticks sit outside the published distance limit, so the default run shows a
+            rejection. Edit the ticks to test another range.
           </p>
         </>
       ) : null}

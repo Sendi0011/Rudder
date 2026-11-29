@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#EAEFF2" />
+  <rect x="80" y="80" width="1040" height="470" fill="#F6F8F9" stroke="#C7D0D7" stroke-width="2" />
+  <rect x="80" y="80" width="12" height="470" fill="#2C4BD6" />
+  <text x="140" y="240" fill="#14253A" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700">Rudder</text>
+  <text x="142" y="320" fill="#5F7285" font-family="Helvetica, Arial, sans-serif" font-size="34">Curated liquidity inside published limits</text>
+  <rect x="140" y="380" width="240" height="6" fill="#2C4BD6" />
+  <rect x="396" y="380" width="120" height="6" fill="#BCD8D1" />
+  <text x="142" y="480" fill="#5F7285" font-family="Helvetica, Arial, sans-serif" font-size="24">Testnet. Not audited.</text>
+</svg>

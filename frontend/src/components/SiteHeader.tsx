@@ -1,4 +1,7 @@
 import Link from "next/link";
+import Logo from "./Logo";
+import NetworkBadge from "./NetworkBadge";
+import StatusBar from "./StatusBar";
 import WalletButton from "./WalletButton";
 
 const links = [
@@ -13,9 +16,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link href="/" className="wordmark">
-          Rudder
-        </Link>
+        <Logo />
         <nav aria-label="Main navigation" className="nav">
           {links.map((link) => (
             <Link key={link.href} href={link.href}>
@@ -24,9 +25,11 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="header-wallet">
+          <NetworkBadge />
           <WalletButton />
         </div>
       </div>
+      <StatusBar />
     </header>
   );
 }

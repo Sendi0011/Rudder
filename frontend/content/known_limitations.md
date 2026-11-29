@@ -35,7 +35,7 @@ each item is either an accepted design trade-off or work that is not yet done.
 - **The daily budget prices rebalance loss only.** The bucket charges TWAP-measured NAV loss from a
   rebalance; it does not cap market-price moves, fee opportunity cost or rounding in favor of LPs.
   The seeded budgets and observed charged loss are in
-  [`evidence/worst_case_loss.json`](https://github.com/Sendi0011/Rudder/raw/1d00a33f16fb0d270836a1fd8e8984523363f352/evidence/worst_case_loss.json).
+  [`evidence/worst_case_loss.json`](https://github.com/Sendi0011/Rudder/raw/main/evidence/worst_case_loss.json).
 - **Tightening can leave the bucket above capacity.** A smaller budget lowers capacity immediately and
   does not clamp the stored charge, so rebalances stay blocked until time refills enough room. The
   choice is recorded in [`ADR-004`](/docs/adr/adr-004-daily-loss-budget/).
@@ -63,7 +63,7 @@ each item is either an accepted design trade-off or work that is not yet done.
   registry never turns a withdrawal into a revert.
 - **Rebalance loss has a spendable daily allowance.** A leaky bucket in `RudderVault` caps the
   cumulative charge and refills continuously; the source mutants in
-  [`evidence/mutation.md`](https://github.com/Sendi0011/Rudder/blob/1d00a33f16fb0d270836a1fd8e8984523363f352/evidence/mutation.md) cover the capacity, refill, rounding and
+  [`evidence/mutation.md`](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md) cover the capacity, refill, rounding and
   validation checks.
 
 ## Not yet done
@@ -91,4 +91,4 @@ each item is either an accepted design trade-off or work that is not yet done.
 
 ---
 
-Rendered from commit 1d00a33f16fb0d270836a1fd8e8984523363f352 · [View source](https://github.com/Sendi0011/Rudder/blob/1d00a33f16fb0d270836a1fd8e8984523363f352/docs/KNOWN_LIMITATIONS.md)
+Rendered from commit ref main · [View source](https://github.com/Sendi0011/Rudder/blob/main/docs/KNOWN_LIMITATIONS.md)
