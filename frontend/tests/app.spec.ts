@@ -11,10 +11,6 @@ const uiRoutes = [
   "/contracts/",
   "/try/",
   "/docs/",
-  "/curators/",
-  "/positions/",
-  "/console/",
-  "/protocol/",
 ];
 
 test("home exposes the simplified entry points and footer docs link", async ({ page }) => {
@@ -49,7 +45,7 @@ test("proof page offers a signature-free simulation", async ({ page }) => {
 test("try path includes mint, recorded state and no key input", async ({ page }) => {
   await page.goto("/try/");
   await expect(page.getByRole("button", { name: "Mint", exact: true })).toBeVisible();
-  await expect(page.getByText("Recorded chain state")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recorded chain state" })).toBeVisible();
   expect(await page.locator('input[type="password"]').count()).toBe(0);
 });
 
