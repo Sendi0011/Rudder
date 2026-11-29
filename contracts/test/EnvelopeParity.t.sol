@@ -21,9 +21,7 @@ contract EnvelopeParityTest is Test {
     uint256 internal constant NOT_TIGHTER_COUNT = 8;
 
     function _fixturePath() internal view returns (string memory) {
-        return string.concat(
-            vm.projectRoot(), "/contracts/../frontend/src/lib/__fixtures__/envelope_vectors.json"
-        );
+        return string.concat(vm.projectRoot(), "/contracts/../frontend/src/lib/__fixtures__/envelope_vectors.json");
     }
 
     function _enabled() internal view returns (bool) {
@@ -71,8 +69,7 @@ contract EnvelopeParityTest is Test {
         for (uint256 i = 0; i < TIGHTER_COUNT; ++i) {
             string memory root = _root("tighter", i);
             bool result = EnvelopeParityHarness.isTighter(
-                _envelope(json, string.concat(root, ".current")),
-                _envelope(json, string.concat(root, ".next"))
+                _envelope(json, string.concat(root, ".current")), _envelope(json, string.concat(root, ".next"))
             );
             assertTrue(result, string.concat("tighter vector ", vm.toString(i)));
         }
@@ -84,8 +81,7 @@ contract EnvelopeParityTest is Test {
         for (uint256 i = 0; i < NOT_TIGHTER_COUNT; ++i) {
             string memory root = _root("notTighter", i);
             bool result = EnvelopeParityHarness.isTighter(
-                _envelope(json, string.concat(root, ".current")),
-                _envelope(json, string.concat(root, ".next"))
+                _envelope(json, string.concat(root, ".current")), _envelope(json, string.concat(root, ".next"))
             );
             assertFalse(result, string.concat("not tighter vector ", vm.toString(i)));
         }
