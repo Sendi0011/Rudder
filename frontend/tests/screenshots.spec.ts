@@ -27,6 +27,10 @@ for (const route of routes) {
     test(`screenshot ${route} at ${viewport.name}`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      const theme = process.env.SCREENSHOT_THEME;
+      if (theme === "light" || theme === "warm" || theme === "dark") {
+        await page.addInitScript((value) => localStorage.setItem("rudder-theme", value), theme);
+      }
       await page.goto(route);
       await expect(page.locator("h1").first()).toBeVisible();
       const slug = route === "/" ? "home" : route.replace(/^\/|\/$/g, "").replace(/\//g, "__");

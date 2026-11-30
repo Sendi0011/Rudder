@@ -22,11 +22,53 @@ test("home exposes the simplified entry points and footer docs link", async ({ p
   await expect(page.getByRole("link", { name: "Read the docs" })).toBeVisible();
 });
 
+test("theme toggle cycles and persists the selected theme", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
+
+  await expect(root).not.toHaveAttribute("data-theme");
+  await expect(page.getByRole("button", { name: /Theme: Light/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /Theme: Light/ }).click();
+  await expect(root).toHaveAttribute("data-theme", "warm");
+  await expect(page.getByRole("button", { name: /Theme: Warm/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /Theme: Warm/ }).click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: /Theme: Dark/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /Theme: Dark/ }).click();
+  await expect(root).not.toHaveAttribute("data-theme");
+});
+
 test("home shows sourced numbers without a chart", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Withdrawals that depend on a price feed")).toBeVisible();
   await expect(page.getByText("Limits a curator cannot exceed")).toBeVisible();
-  await expect(page.locator("svg")).toHaveCount(0);
+  await expect(page.locator("main svg")).toHaveCount(0);
+});
+
+test("home pairs problems with solutions and explains the flow", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Delegation should not mean blind trust." })).toBeVisible();
+  await expect(page.getByText("Problem", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Rudder's answer", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deployed addresses" })).toHaveCount(0);
+
+  const problem = page.locator("[data-pair-problem]").first();
+  const solution = page.locator("[data-pair-solution]").first();
+  const problemBox = await problem.boundingBox();
+  const solutionBox = await solution.boundingBox();
+  expect(problemBox).toBeTruthy();
+  expect(solutionBox).toBeTruthy();
+  if (problemBox && solutionBox) {
+    expect(Math.abs(problemBox.y - solutionBox.y)).toBeLessThan(4);
+    expect(solutionBox.x).toBeGreaterThan(problemBox.x + problemBox.width - 4);
+  }
 });
 
 test("curators page states the ranking rule in plain language", async ({ page }) => {
