@@ -24,13 +24,21 @@
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
   background: var(--ui-paper);
+  box-shadow: 0 1px 0 var(--ui-shadow);
   color: var(--ui-ink);
   font-family: var(--ui-font-ui);
   font-size: var(--text-sm);
   font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 100ms ease,
+    border-color 100ms ease,
+    box-shadow 100ms ease,
+    color 100ms ease,
+    transform 100ms ease;
 }
 
 .ui-button--primary {
@@ -41,6 +49,7 @@
 }
 
 .ui-button--primary:hover:not(:disabled) {
+  border-color: var(--ui-cobalt-deep);
   background: var(--ui-cobalt-deep);
 }
 
@@ -57,6 +66,7 @@
   border-color: transparent;
   border-bottom-color: transparent;
   background: transparent;
+  box-shadow: none;
   color: var(--ui-slate);
 }
 
@@ -74,6 +84,7 @@
 }
 
 .ui-button--danger:hover:not(:disabled) {
+  border-color: var(--ui-signal-deep);
   background: var(--ui-signal-deep);
 }
 
@@ -83,12 +94,19 @@
   font-size: var(--text-xs);
 }
 
+.ui-button:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
 .ui-button:disabled {
   border-color: var(--ui-rule);
   border-bottom-color: var(--ui-rule);
   background: var(--ui-wash);
+  box-shadow: none;
   color: var(--ui-slate);
   cursor: not-allowed;
+  opacity: 1;
 }
 
 .ui-button--quiet:disabled {
@@ -102,9 +120,10 @@
 }
 
 .ui-button__spinner {
-  width: 8px;
-  height: 8px;
-  border: 1px solid currentColor;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
   border-top-color: transparent;
   border-radius: 50%;
   animation: ui-spin 800ms linear infinite;
@@ -113,6 +132,20 @@
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button {
+    transition: none;
+  }
+
+  .ui-button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .ui-button__spinner {
+    animation-duration: 1200ms;
   }
 }
 

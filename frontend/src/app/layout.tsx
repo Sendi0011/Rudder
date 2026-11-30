@@ -10,7 +10,10 @@ import "@/ui/components.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Providers from "@/lib/providers";
+import { themeStorageKey } from "@/lib/theme";
 import { ToastProvider } from "@/ui";
+
+const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(t==="warm"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -36,7 +39,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <Providers>
           <ToastProvider>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import NetworkBadge from "./NetworkBadge";
 import StatusBar from "./StatusBar";
+import ThemeToggle from "./ThemeToggle";
 import WalletButton from "./WalletButton";
 
 const links = [
@@ -25,6 +26,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="header-wallet">
+          <ThemeToggle />
           <NetworkBadge />
           <WalletButton />
         </div>
