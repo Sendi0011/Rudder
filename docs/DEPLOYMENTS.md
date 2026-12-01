@@ -110,6 +110,12 @@ Six `Activity.s.sol` broadcasts with `ACTIVITY_RUN=0..5`, `--slow`, and 60 secon
 Run 5 was killed by a tool timeout before any transaction was sent (broadcast hash was `null` and
 the on-chain nonce was unchanged); a single rerun completed and produced the row above.
 
+The latest Activity broadcast contains these transaction receipts:
+
+- `0xf5c68d6d5203e48121d2bf8aaa5f0425d94976de43770ff80e5a560586e15fe2` — token0 approval
+- `0x1f8e2e3b302dee1a52f97917a5c73a4cf42109f02cd2975bfbda23b66db3bb41` — token1 approval
+- `0x8a51ba866954f926170103665f8fdcdd8f3a9e7dfcf6ca6cb8f830eacfa2ae81` — swap toward the starting tick
+
 `hook.isOracleReady(poolKey)` returned `true`. Background loop started with:
 
 ```sh

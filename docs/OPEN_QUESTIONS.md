@@ -5,14 +5,11 @@ Kept short and current.
 
 ## Open
 
-- **Live-network fork run.** `contracts/test/Fork.t.sol` compiles and is skipped (not failed) when
-  `UNICHAIN_SEPOLIA_RPC_URL` is unset. It has not been executed against a real RPC here. Run with:
-  `UNICHAIN_SEPOLIA_RPC_URL=<rpc> forge test --match-contract ForkLifecycleTest -vvv`.
-- **Deploy broadcast.** `Deploy.s.sol` has only been dry-run (`forge script contracts/script/Deploy.s.sol:Deploy`,
-  no `--broadcast`). A real broadcast needs an RPC and a funded key. The hook salt is mined at
-  runtime against the CREATE2 deployer, so it cannot go stale.
-- **Gas review of the oracle ring buffer.** `RudderHook` uses a fixed-capacity ring buffer;
-  gas costs at capacity have not been benchmarked.
+- **Live app URL.** Not added. The two-minute path in [`README`](../README.md#try-it-in-two-minutes)
+  is ready for a hosted URL.
+- **Demo video URL.** Not added. The recording outline is in [`VIDEO.md`](VIDEO.md).
+- **No third-party audit.** The code has unit, integration, fuzz and stateful invariant tests, but no
+  external review. See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
 - **Static analysis.** `slither` was not installed in the development environment, so no automated
   static-analysis results are claimed.
 
@@ -20,7 +17,7 @@ Kept short and current.
 
 - **Unichain Sepolia v4 addresses** (chainId 1301), from
   https://docs.uniswap.org/contracts/v4/deployments and sepolia.uniscan.xyz:
-  - PoolManager:              `0x00b036b58a818b1bc34d502d3fe730db729e62ac`
+  - PoolManager:              `0x00b036b58a818B1BC34d502D3fE730Db729e62AC`
   - PositionManager:          `0xf969aee60879c54baaed9f3ed26147db216fd664` (unused by design; vaults call `PoolManager.unlock` directly)
   - StateView:                `0xc199f1072a74d4e905aba1a84d9a45e2546b6222`
   - V4Quoter:                 `0x56dcd40a3f2d466f48e7f48bdbe5cc9b92ae4472`
@@ -32,11 +29,11 @@ Kept short and current.
   the full suite (the clean clone's `v4-periphery` is not dirty; the local ` m` is benign nested
   pointer drift — see `FEEDBACK.md §8`).
 - **Oracle bootstrap.** A pool cannot have a TWAP before it has liquidity to swap against, so the
-  vault's first deposit and first range-set bypass the "oracle ready" gate; every subsequent
+  vault's initial deposit and initial range-set bypass the "oracle ready" gate; every subsequent
   deposit/rebalance requires a ready oracle. The exemption is a one-way flag (see `KNOWN_LIMITATIONS.md`).
 - **NAV-loss bound reachability.** Positions are valued at the TWAP before and after a rebalance, so
   a same-price re-centre preserves NAV to first order; the bound realistically only catches
   rounding. Envelope authors should not rely on it for large drawdown protection.
-- **First-depositor inflation.** `MINIMUM_LIQUIDITY` (1000) is locked to the vault on the first
+- **First-depositor inflation.** `MINIMUM_LIQUIDITY` (1000) is locked to the vault on the initial
   deposit; a donation-inflation attempt is economically unprofitable. Residual griefing (a
   rounded-to-zero victim deposit reverts) is possible but bounded and non-appropriating.

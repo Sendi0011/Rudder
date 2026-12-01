@@ -1,8 +1,8 @@
 # Claims
 
 Each claim below names a local artifact and a command that produces or exercises it. A claim is
-scoped to the stated limit. Nothing here asserts an audit, a live-network run or a partner
-integration.
+scoped to the stated limit. Nothing here asserts an audit or a partner integration. Live-network
+scope is limited to the recorded Unichain Sepolia testnet result in [DEPLOYMENTS.md](DEPLOYMENTS.md).
 
 ## Claims
 | Claim | Contract line | Test name | Evidence file | Reproduce | Limit |
@@ -24,7 +24,7 @@ integration.
 | Daily tiers pair NAV-loss floors with spendable budgets over an 86,400-second horizon; observed charged loss stays under each bound claim:RUD-029 | contracts/src/libraries/EnvelopeLib.sol:47-56 | test_WorstCaseBoundCoversObservedRebalanceLosses | `evidence/worst_case_loss.json` | `WRITE_EVIDENCE=1 FOUNDRY_PROFILE=ci forge test --match-contract WorstCaseBoundTest` | Accounting loss from rebalancing; not market drawdown |
 | Curator sample reports alpha statistics in hundredths of a bps with reactive mean below placebo and worst loss inside the compounded bound claim:RUD-030 | none | test_PlaceboCuratorDistribution | `evidence/placebo_curators.json` | `env K=30 FOUNDRY_OPTIMIZER=false FOUNDRY_VIA_IR=true WRITE_EVIDENCE=1 forge test --match-contract PlaceboCuratorsTest --block-gas-limit 20000000000 -vv` | Fixed seeds and local pools; reactive mean sits below placebo, not live execution |
 | A per-vault leaky bucket caps cumulative rebalance loss, refills continuously and rejects charged rebalances above capacity claim:RUD-032 | contracts/src/RudderVault.sol:469-487 | test_ExhaustedBucketBlocksWithSpecificError | `evidence/mutation.md` | `bash scripts/mutation.sh --only bucket_check_removed` | Rebalance-induced loss only; deposits, withdrawals and alpha poking never consult the bucket |
-| Fork lifecycle test runs against a live network and is skipped when the RPC is unset claim:RUD-014 | none | test_Fork_DepositSwapRebalanceWithdraw | `contracts/test/Fork.t.sol` | `UNICHAIN_SEPOLIA_RPC_URL=<rpc> forge test --match-contract ForkLifecycleTest -vvv` | Requires external RPC; no live run in local checks |
+| Fork lifecycle was run against Unichain Sepolia and is skipped when the RPC is unset claim:RUD-014 | none | test_Fork_DepositSwapRebalanceWithdraw | `contracts/test/Fork.t.sol` | `UNICHAIN_SEPOLIA_RPC_URL=<rpc> forge test --match-contract ForkLifecycleTest -vvv` | Recorded testnet result; local checks skip when RPC is unset |
 | Hook deployed with CREATE2 at an address whose low bits match permissions and the factory refuses other hooks claim:RUD-015 | contracts/src/VaultFactory.sol:53-88 | test_DeployScriptUsesCanonicalCreate2Proxy | `contracts/test/DeployScriptTest.t.sol` | `FOUNDRY_PROFILE=ci forge test --match-contract DeployScriptTest` | Local CREATE2 proxy emulation |
 | beforeAddLiquidity allows liquidity changes only from factory-created vaults claim:RUD-016 | contracts/src/RudderHook.sol:271-277 | test_NonFactoryAddressRejectedByHookGate | `evidence/mutation.md` | `bash scripts/mutation.sh --only is_vault_gate` | Mutant-kill scope only; local tests |
 | beforeSwap records the pre-swap tick at most once per timestamp into a fixed ring so swappers cannot choose the price claim:RUD-017 | contracts/src/RudderHook.sol:207-224 | test_OneSamplePerBlock | `contracts/test/Oracle.t.sol` | `FOUNDRY_PROFILE=ci forge test --match-contract OracleTest` | Local block timestamps; no mempool reordering |
