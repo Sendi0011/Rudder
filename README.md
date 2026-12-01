@@ -1,60 +1,109 @@
 # Rudder
 
-**Live app:** add the deployed URL here once hosted · **Demo video:** `<placeholder>` (outline in
-[`docs/VIDEO.md`](docs/VIDEO.md)) · **Judge path:** open the frontend at `/try/`, connect a wallet on
-Unichain Sepolia (chain 1301), mint test tokens with the public mint, deposit, see the share preview,
-withdraw, and follow the transaction links. A read-only snapshot replays recorded data when the RPC
-fails.
+Trust the rules, not the manager.
 
-**Headline number:** in the local placebo sample the reactive mean was **−19.61 bps** against a
-placebo mean of **−9.39 bps** ([`evidence/placebo_curators.json`](evidence/placebo_curators.json)).
-No curator edge is claimed.
+Curated liquidity delegates range choices. Rudder lets a curator steer while keeping the delegation bounded on-chain and the exit independent of the oracle.
 
-A Uniswap v4 hook plus vault system for **curated liquidity**. Curators steer an LP position inside
-an on-chain mandate (an *envelope*); LPs never relinquish custody. Exit always works, and oracle
-badness never blocks withdrawals. <!-- claim:RUD-001 -->
+Live app: URL not added. · Demo video: URL not added; outline in [`docs/VIDEO.md`](docs/VIDEO.md). · [Contracts](#deployed-contracts) · [Docs](docs/CLAIMS.md)
 
-- **Curator steers, never custodies.** A curator can only move the position inside bounds enforced
-  by `EnvelopeLib` — range width, centre shift, rebalance interval, price impact, NAV loss, daily
-  NAV-loss budget, and distance from the TWAP tick. Every violation reverts. <!-- claim:RUD-002 -->
-- **Manipulation-resistant oracle.** `RudderHook` samples prices in `beforeSwap` (the pre-swap
-  price), one sample per timestamp, and serves a time-weighted average. A swapper cannot choose the
-  price it is recorded at. <!-- claim:RUD-003 -->
-- **Hold-benchmarked performance fees.** Fees apply only to `max(0, value − hold)` at the TWAP, are
-  capped, and crystallize at withdrawal. A stale oracle yields zero fee. The benchmark is deliberately
-  lenient: any return above a passive hold counts, so it overstates active skill. <!-- claim:RUD-004 -->
-- **Transparent ranking.** Strategies are ranked by on-chain per-interval alpha versus a hold
-  benchmark, expressed as a dimensionless return. AUM and volume never feed the ranking. <!-- claim:RUD-005 -->
-- **Permissionless alpha checkpoints.** Anyone can call `pokeAlpha()` to accrue and rebase when the
-  oracle is ready. Without a token flow it cannot change shares or payouts, and a stale or reverting
-  oracle leaves state unchanged. <!-- claim:RUD-031 -->
+## What no curator can do
 
-## Layout
+- Spend more than `1000` bps of daily budget on rebalance-induced NAV loss at the TWAP; `PROTOCOL_MAX_DAILY_NAV_LOSS_BPS` is enforced in the vault ([source](contracts/src/libraries/EnvelopeLib.sol)).
+- Accept more than `500` bps of rebalance-induced NAV loss at the TWAP in one rebalance; `PROTOCOL_MAX_NAV_LOSS_BPS` is enforced in the vault ([source](contracts/src/libraries/EnvelopeLib.sol)).
+- Loosen any published bound sooner than `24 hours`; `LOOSEN_DELAY` is enforced in the registry ([source](contracts/src/StrategyRegistry.sol)).
+- Gate an LP withdrawal on the oracle, a registry call, or a curator signature; withdrawals read vault state and pay pro rata ([source](contracts/src/RudderVault.sol), [test](contracts/test/WithdrawIndependence.t.sol)). <!-- claim:RUD-001 -->
+- Move liquidity past the published envelope; range, interval, centre, TWAP distance, price impact, NAV loss, and daily budget are checked in the vault and the hook ([source](contracts/src/RudderVault.sol), [source](contracts/src/RudderHook.sol)). <!-- claim:RUD-002 -->
+- Change shares or payouts by calling `pokeAlpha()`; a checkpoint accrues alpha without a token flow and leaves state unchanged when the oracle is stale ([source](contracts/src/RudderVault.sol), [test](contracts/test/PokeAlpha.t.sol)). <!-- claim:RUD-031 -->
 
+## Proof
+
+| Check | Source | What it shows |
+| --- | --- | --- |
+| Mutation results | [`evidence/mutation.md`](evidence/mutation.md) | Each listed mutant is paired with a regression test. |
+| Stateful invariants | [`evidence/invariant_runs.json`](evidence/invariant_runs.json), [`contracts/test/Invariants.t.sol`](contracts/test/Invariants.t.sol), [`contracts/test/VaultInvariants.t.sol`](contracts/test/VaultInvariants.t.sol) | Recorded runs over trades, deposits, withdrawals, registrations, range changes, time, and settlement. |
+| Daily loss bound | [`evidence/worst_case_loss.json`](evidence/worst_case_loss.json) | Observed rebalance-induced NAV loss stays within each daily budget in a local scenario. |
+| Claim map | [`docs/CLAIMS.md`](docs/CLAIMS.md) | Each claim names a code scope, a test, an artifact, a command, and a limit. |
+| Fork proof | [`contracts/test/Fork.t.sol`](contracts/test/Fork.t.sol), [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md) | Recorded fork lifecycle result and the live deployment record. <!-- claim:RUD-014 --> |
+| v4 checks | [`contracts/src/RudderHook.sol`](contracts/src/RudderHook.sol), [`evidence/mutation.md`](evidence/mutation.md) | Hook-gated adds, pre-swap sampling, and direct `PoolManager.unlock` use. <!-- claim:RUD-016 --> <!-- claim:RUD-017 --> <!-- claim:RUD-018 --> |
+
+## Try it in two minutes
+
+Open `/try/` on the live app URL when hosted. Connect a wallet on Unichain Sepolia (chain `1301`, [source](contracts/deployments.json)), mint test tokens, deposit, inspect the share preview, withdraw, and follow the transaction links. A read-only snapshot replays recorded data when the RPC fails. Local commands do not broadcast or deploy; only explicit `forge script --broadcast` commands do ([source](scripts/check-docs.sh)). <!-- claim:RUD-019 -->
+
+## How it works
+
+1. A curator registers a strategy with an `Envelope` in the registry.
+2. The factory creates one vault for that strategy and pins one v4 hook.
+3. An LP deposits token0 and token1 and receives shares.
+4. The curator proposes a range; the vault checks it against the envelope.
+5. The hook gates liquidity changes and records pre-swap ticks into a TWAP ring ([source](contracts/src/RudderHook.sol)). <!-- claim:RUD-003 -->
+6. Performance fees are charged on positive value above hold, capped, and crystallized at withdrawal ([source](contracts/src/libraries/NAVMath.sol)). <!-- claim:RUD-004 -->
+7. Alpha compares vault return with holding the deposited assets; AUM and volume do not enter the score ([source](contracts/src/StrategyRegistry.sol)). <!-- claim:RUD-005 -->
+
+```mermaid
+flowchart LR
+    LP[LP deposit] --> V[Vault shares]
+    C[Curator range] --> E[Envelope checks in vault]
+    E --> P[v4 PoolManager]
+    P --> H[RudderHook pre-swap tick sample]
+    H --> T[TWAP ring]
+    T --> E
+    T --> N[NAV, fees, alpha versus hold]
+    V --> W[Withdrawal]
+    W --> N
 ```
-contracts/
-  src/            Solidity sources (vault, hook, registry, factory, migrator, libraries)
-  script/         deploy, seed and activity scripts
-  scripts/        activity loop
-  test/           unit, integration, fuzz and stateful invariant tests
-frontend/         not started
-docs/             architecture, threat model, ADRs, changelog, limitations
-```
 
-## Build and test
+## Compare the choices
 
-Requires [Foundry](https://book.getfoundry.sh/) and initialized submodules. `foundry.toml` is at the
-repository root, so run every `forge` command from that directory.
+| Choice | Passive LP | Trusting a manager | Rudder |
+| --- | --- | --- | --- |
+| Range control | Fixed after deposit | Manager chooses range | Curator proposes range |
+| Published bounds | Pool fee tier only | Depends on the manager | Envelope stored on-chain |
+| Exit path | Withdraw LP position | Depends on the vault | Pro-rata withdrawal without oracle gate |
+| Fee basis | Swap fees | Depends on the manager | Positive value above hold |
+| Track record | Position value | Self-reported or external | On-chain alpha versus hold |
+| Price guard | Spot price at action | Depends on the manager | TWAP checks and capped spot deviation |
 
-```sh
-git clone --recurse-submodules https://github.com/Sendi0011/Rudder.git && cd Rudder
-forge fmt --check
-forge build --via-ir
-forge test --via-ir
-```
+The searched-set comparison records neighbors that bound ticks or delegate management; Rudder adds a per-vault mandate, delayed loosening, hold-basis fees, and flow-invariant alpha ([source](docs/prior-art.md)). Limits of that comparison are recorded in the same file.
 
-`via-ir` is required (the default pipeline reports "Stack too deep" in `RudderVault.withdraw`). A
-faster CI profile is available via `FOUNDRY_PROFILE=ci`. <!-- claim:RUD-006 -->
+## Known limits
+
+- The spot-versus-TWAP pre-check and the post-swap check in a rebalance use the curator's own price-impact limit, which can be set up to `10_000` bps ([source](contracts/src/libraries/EnvelopeLib.sol)). The `50` bps protocol cap applies to deposits and to the vault's own swap ([source](contracts/src/RudderVault.sol), [evidence](evidence/deposit_guard.json)).
+- The leaderboard is size-blind because alpha is a dimensionless return; a single-LP vault can be used to shape a rank ([source](contracts/src/StrategyRegistry.sol), [test](contracts/test/Registry.t.sol)).
+- Deposits are priced at the TWAP. A local guard case measured spot `109` bps away from the TWAP before reverting ([evidence](evidence/deposit_guard.json)).
+- Performance fees are zero when the oracle is stale, and there is no high-water mark in the fee path ([source](contracts/src/RudderVault.sol), [test](contracts/test/Lifecycle.t.sol)).
+- The hold benchmark overstates skill: any return above holding the deposited assets counts, including passive LP yield and market direction ([source](docs/KNOWN_LIMITATIONS.md)).
+- Rudder has not been audited ([source](docs/KNOWN_LIMITATIONS.md)). <!-- claim:RUD-028 -->
+- The deployed contracts are on Unichain Sepolia, a testnet ([source](contracts/deployments.json)).
+
+## Deployed contracts
+
+The table below is generated from [`contracts/deployments.json`](contracts/deployments.json) by [`scripts/render-deployments.py`](scripts/render-deployments.py) and checked by [`scripts/check-docs.sh`](scripts/check-docs.sh).
+
+<!-- BEGIN GENERATED DEPLOYMENTS -->
+| Contract | Address | Explorer |
+| --- | --- | --- |
+| PoolManager | `0x00B036B58a818B1BC34d502D3fE730Db729e62AC` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x00b036b58a818b1bc34d502d3fe730db729e62ac) |
+| RudderHook | `0x19e5C142eF99698474E51E0CBcDFF768816c8880` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x19e5c142ef99698474e51e0cbcdff768816c8880) |
+| StrategyRegistry | `0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x5c0638eaff9f0288a5fce0589739f90f8e81d2f3) |
+| VaultFactory | `0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xef7e8c81a7b5c23d70390b481f30524b9c98cc0b) |
+| RudderVault implementation | `0x8A4e537889725c4A90F652657a9911B07D85FCb1` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x8a4e537889725c4a90f652657a9911b07d85fcb1) |
+| VaultMigrator | `0xD8bd8901d773F877b99d9e062435fA86C9eb2b91` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xd8bd8901d773f877b99d9e062435fa86c9eb2b91) |
+<!-- END GENERATED DEPLOYMENTS -->
+
+## Live proof
+
+Transaction links are recorded in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
+
+- Deploy: [StrategyRegistry](https://sepolia.uniscan.xyz/tx/0x2dfb7181481d32e04d2ad2483e586c461308b725fe4fe8c4145ec21aac296a8c), [RudderHook](https://sepolia.uniscan.xyz/tx/0x74fcb22b2db7855657773836904c4d1792eac59698ffe70ec9e7f3133ef2db59), [VaultFactory](https://sepolia.uniscan.xyz/tx/0x2c9760e1427c3e7099a08cbfba6245961a318b6a5b730d00216825daf519d006), [hook factory binding](https://sepolia.uniscan.xyz/tx/0x66648e2b8021f89c0b87272ed0050a668), [registry factory binding](https://sepolia.uniscan.xyz/tx/0xc8e822588bfd37eb0624365fb4d1d395f2359d8dabc040571280d4d4cb4adb2d), [VaultMigrator](https://sepolia.uniscan.xyz/tx/0xff07230c4624527237a193aaa7f8496f3a3fddbab734014e198f72e0c86933fb).
+- Seed: [pool initialize](https://sepolia.uniscan.xyz/tx/0x2ffe97d7b3641bd44165bbcc67cf484b0ba52236a94dc509b2a85db368de258d), [strategy 0 registration](https://sepolia.uniscan.xyz/tx/0x3dd7ed6f5ac4370c732482a849ea030b135d604ff166592191e36cbaad4fdb89), [vault0 creation](https://sepolia.uniscan.xyz/tx/0x0e07e59750884f0cba55e25b91227ee0b0a6f9764d70cca1d534bdf53d679917), [vault0 deposit](https://sepolia.uniscan.xyz/tx/0xa9feccafc21d02afa103b24188c16be82126697ec3cdc9266ceac6d3d5d216e8).
+- Activity: [token0 approval](https://sepolia.uniscan.xyz/tx/0xf5c68d6d5203e48121d2bf8aaa5f0425d94976de43770ff80e5a560586e15fe2), [token1 approval](https://sepolia.uniscan.xyz/tx/0x1f8e2e3b302dee1a52f97917a5c73a4cf42109f02cd2975bfbda23b66db3bb41), [swap](https://sepolia.uniscan.xyz/tx/0x8a51ba866954f926170103665f8fdcdd8f3a9e7dfcf6ca6cb8f830eacfa2ae81).
+
+## Evidence
+
+### Placebo curator sample
+
+The local synthetic-path sample found no skill edge for the simple reactive strategy: the reactive mean was `-1961` hundredths of a bps against a placebo mean of `-939` hundredths of a bps over `180` placebo samples ([evidence](evidence/placebo_curators.json)). <!-- claim:RUD-030 --> These are local paths with fixed seeds, not live performance.
 
 ## Numbers
 
@@ -63,8 +112,8 @@ Local measurements from `FOUNDRY_PROFILE=ci forge test --match-contract Evidence
 - Oracle lookup gas: **9,583** early and **17,316** at capacity; the ring holds **2,048** observations,
   the TWAP window is **1,800** seconds, and the freshness bound is **3,600** seconds
   ([`evidence/oracle_gas.json`](evidence/oracle_gas.json)). <!-- claim:RUD-007 -->
-- TWAP step response: spot moved from tick **-1** to **817** while the **1,800**-second TWAP read
-  **135** after **30** observations, a **682**-tick gap from spot and **67** bps sqrt-price deviation
+- TWAP step response: spot moved from tick **-1** to **817** while the **1,800**\-second TWAP read
+  **135** after **30** observations, a **682**\-tick gap from spot and **67** bps sqrt-price deviation
   ([`evidence/twap_accuracy.json`](evidence/twap_accuracy.json)). <!-- claim:RUD-008 -->
 - Rebalance mandate: width **600** ticks, centre shift **0** ticks, elapsed **20** seconds since the
   prior rebalance, and NAV change **-5** bps ([`evidence/rebalance_bounds.json`](evidence/rebalance_bounds.json)). <!-- claim:RUD-009 -->
@@ -77,224 +126,70 @@ Local measurements from `FOUNDRY_PROFILE=ci forge test --match-contract Evidence
   ([`evidence/rebalance_alpha_cost.json`](evidence/rebalance_alpha_cost.json)). <!-- claim:RUD-012 -->
 - Churn ranking: across **3** rebalances the ranking gap was **200** bps against **249** bps summed cost
   ([`evidence/churner_alpha.json`](evidence/churner_alpha.json)). <!-- claim:RUD-013 -->
-- Daily budget: over an **86,400**-second horizon, the conservative tier pairs a **50** bps NAV-loss
-  floor and **3,600**-second interval with a **200** bps budget, **200** bps bound, **198** bps observed
+- Daily budget: over an **86,400**\-second horizon, the conservative tier pairs a **50** bps NAV-loss
+  floor and a **3,600**\-second interval with a **200** bps budget, **200** bps bound, **198** bps observed
   across **16** rebalances; balanced uses **100** bps, **1,800** seconds, **500** bps, **500** bps,
   **495** bps and **33**; aggressive uses **200** bps, **600** seconds, **1,000** bps, **1,000** bps,
   **983** bps and **89**
   ([`evidence/worst_case_loss.json`](evidence/worst_case_loss.json)). <!-- claim:RUD-029 --> <!-- claim:RUD-032 -->
-- Curator sample: **30** random curators per cell (**180** placebo samples) over **3** regimes and **2**
-  envelopes saw reactive **-1961**, static **-2** and placebo **-939** hundredths of a bps, with placebo
-  dispersion **2329**, min **-12013**, p25 **-1851**, p50 **-193**, p75 **377**, max **3486**, z-score
-  scaled by **100** of **-43**, worst loss **9599** against a **441108** bound and **11707** drawdown
-  ([`evidence/placebo_curators.json`](evidence/placebo_curators.json)). <!-- claim:RUD-030 -->
 
-Fork test against a live network (skipped when the RPC is unset): <!-- claim:RUD-014 -->
+## Build and test
 
-```
-UNICHAIN_SEPOLIA_RPC_URL=<rpc> forge test --match-contract ForkLifecycleTest -vvv
-```
-
-## Deployment
-
-Copy `.env.example` to `.env`, fill the variable names, then load it:
+Requires [Foundry](https://book.getfoundry.sh/) and initialized submodules.
 
 ```sh
-cp .env.example .env
-source .env
+git clone --recurse-submodules https://github.com/Sendi0011/Rudder.git && cd Rudder
+forge fmt --check
+forge build --via-ir
+forge test --via-ir
 ```
+
+`via-ir` is required because the default pipeline reports "Stack too deep" in `RudderVault.withdraw`. A faster CI profile is available via `FOUNDRY_PROFILE=ci` ([source](foundry.toml)). <!-- claim:RUD-006 -->
 
 The fork lifecycle test runs only when an RPC is configured:
 
 ```sh
-forge test --match-contract ForkLifecycleTest -vvv
+UNICHAIN_SEPOLIA_RPC_URL=<rpc> forge test --match-contract ForkLifecycleTest -vvv
 ```
-
-Every `forge script` call passes the signer explicitly. If `DEPLOYER_ACCOUNT` is set, replace
-`--private-key "$PRIVATE_KEY"` with `--account "$DEPLOYER_ACCOUNT"` in these commands.
-
-Dry-run each script against the configured RPC without broadcasting. `Deploy.s.sol` executes its
-body during a dry run, so use `WRITE_DEPLOYMENTS=0` to avoid overwriting `contracts/deployments.json`:
-
-```sh
-WRITE_DEPLOYMENTS=0 forge script contracts/script/Deploy.s.sol:Deploy --rpc-url "$UNICHAIN_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS" -vvv
-forge script contracts/script/Seed.s.sol:Seed --rpc-url "$UNICHAIN_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS" -vvv
-forge script contracts/script/Activity.s.sol:Activity --rpc-url "$UNICHAIN_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS" -vvv
-```
-
-Broadcast only after reviewing the dry-run output, with `--slow` so transactions stay ordered:
-
-```sh
-forge script contracts/script/Deploy.s.sol:Deploy --rpc-url "$UNICHAIN_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS" --broadcast --slow -vvv
-forge script contracts/script/Seed.s.sol:Seed --rpc-url "$UNICHAIN_SEPOLIA_RPC_URL" --private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS" --broadcast --slow -vvv
-```
-
-`Deploy.s.sol` writes `contracts/deployments.json`; `Seed.s.sol` writes `contracts/seed.json`. Run
-the scripts in this order: Deploy, Seed, at least five Activity runs, then the oracle-ready call
-below. `Seed` initializes the pool at `START_TICK`, seats the three vault ranges and funds them
-before any swap. `Activity` reads the pool and vault state from `contracts/seed.json`, steers price
-back toward the starting tick, and refuses a swap that would leave the narrowest vault range. Use
-`scripts/activity.sh` to send one small swap per loop iteration:
-
-```sh
-scripts/activity.sh
-```
-
-After the Activity runs, confirm the oracle is ready:
-
-```sh
-HOOK=$(jq -r .rudderHook contracts/deployments.json)
-TOKEN0=$(jq -r .token0 contracts/seed.json)
-TOKEN1=$(jq -r .token1 contracts/seed.json)
-FEE=$(jq -r .fee contracts/seed.json)
-SPACING=$(jq -r .tickSpacing contracts/seed.json)
-
-cast call "$HOOK" 'isOracleReady((address,address,uint24,int24,address)) returns (bool)' \
-  "($TOKEN0,$TOKEN1,$FEE,$SPACING,$HOOK)"
-```
-
-Verify the deployed contracts with the deployed addresses and constructor arguments:
-
-```sh
-POOL_MANAGER=$(jq -r .poolManager contracts/deployments.json)
-REGISTRY=$(jq -r .strategyRegistry contracts/deployments.json)
-IMPLEMENTATION=$(jq -r .vaultImplementation contracts/deployments.json)
-FACTORY=$(jq -r .vaultFactory contracts/deployments.json)
-HOOK=$(jq -r .rudderHook contracts/deployments.json)
-MIGRATOR=$(jq -r .vaultMigrator contracts/deployments.json)
-
-forge verify-contract "$REGISTRY" contracts/src/StrategyRegistry.sol:StrategyRegistry --chain 1301
-forge verify-contract "$IMPLEMENTATION" contracts/src/RudderVault.sol:RudderVault --chain 1301
-forge verify-contract "$FACTORY" contracts/src/VaultFactory.sol:VaultFactory --chain 1301 \
-  --constructor-args "$(cast abi-encode 'constructor(address,address,address,address)' "$IMPLEMENTATION" "$POOL_MANAGER" "$REGISTRY" "$HOOK")"
-forge verify-contract "$HOOK" contracts/src/RudderHook.sol:RudderHook --chain 1301 \
-  --constructor-args "$(cast abi-encode 'constructor(address,address)' "$POOL_MANAGER" "$OWNER")"
-forge verify-contract "$MIGRATOR" contracts/src/VaultMigrator.sol:VaultMigrator --chain 1301 \
-  --verifier etherscan --etherscan-api-key "$ETHERSCAN_API_KEY"
-```
-
-## Deployed addresses
-
-| Contract | Address |
-| --- | --- |
-| RudderHook | 0x19e5C142eF99698474E51E0CBcDFF768816c8880 |
-| StrategyRegistry | 0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3 |
-| RudderVault implementation | 0x8A4e537889725c4A90F652657a9911B07D85FCb1 |
-| VaultFactory | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
-| VaultMigrator | 0xD8bd8901d773F877b99d9e062435fA86C9eb2b91 |
-| PoolManager | 0x00B036B58a818B1BC34d502D3fE730Db729e62AC |
-| Token0 | 0x1474d31bf469dEd9cae717CEDCF7F04e0F7aFc3b |
-| Token1 | 0x38cC31de13281F81e4b88aEC290FE28616c5c4e6 |
 
 ## Hookathon
 
-Rudder uses a Uniswap v4 hook as the enforcement point for curated liquidity. The hook address is
-mined for its exact permission bits, and `VaultFactory` pins that address so every vault shares the
-same gating and price source.
+Rudder uses a Uniswap v4 hook as the enforcement point for curated liquidity. The hook address is mined for its permission bits, and `VaultFactory` pins that address so every vault shares the same gating and price source ([source](contracts/src/VaultFactory.sol)). <!-- claim:RUD-015 -->
 
-### What to show
+The reviewer walkthrough is in [`docs/DEMO.md`](docs/DEMO.md): register a bounded strategy, create a vault, deposit, swap to prime the TWAP, rebalance inside and outside the envelope, reject a manipulated deposit, withdraw through a stale oracle, rank strategies, and migrate in one transaction.
 
-The reviewer walkthrough is in [`docs/DEMO.md`](docs/DEMO.md): register a bounded strategy, create a
-vault, deposit, swap to prime the TWAP, rebalance inside and outside the envelope, reject a
-manipulated deposit, withdraw through a stale oracle, rank strategies, and migrate in one transaction.
+## Partner integrations
 
-### v4 surface
+No partner integrations. <!-- claim:RUD-020 --> Rudder uses the standard v4 PoolManager and OpenZeppelin primitives ([source](contracts/src), [source](foundry.toml)).
 
-- `beforeAddLiquidity` allows liquidity changes only from factory-created vaults. <!-- claim:RUD-016 -->
-- `beforeSwap` records the pre-swap tick at most once per timestamp into a fixed ring, so a swapper
-  cannot choose the price used by the vault's TWAP. <!-- claim:RUD-017 -->
-- Vaults call `PoolManager.unlock` directly; no NFT position manager holds the position. <!-- claim:RUD-018 -->
-- The hook is deployed with CREATE2 at an address whose low bits match its permissions, and the
-  factory refuses any pool that does not use that hook. <!-- claim:RUD-015 -->
+## Credits
 
-### Run it locally
-
-```sh
-forge fmt --check
-FOUNDRY_PROFILE=ci forge test
-```
-
-See [Deployment](#deployment) for RPC setup and script commands. No broadcast or live deployment is
-performed by these local commands. <!-- claim:RUD-019 --> Development friction and remaining open items are collected in
-[`docs/FEEDBACK.md`](docs/FEEDBACK.md) and [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md).
+Credits: the Uniswap v3 cumulative-price oracle design, the Atrium Academy UHI Hook Directory dataset, and the Uniswap hooklist dataset ([source](docs/prior-art.md)).
 
 ## Documentation
 
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components and invariants
 - [`docs/MANDATE.md`](docs/MANDATE.md) — scope and exclusions
 - [`docs/CLAIMS.md`](docs/CLAIMS.md) — claims linked to artifacts and commands
 - [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — artifact reproduction
 - [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md) — deployment state and checks
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components and invariants
 - [`docs/DEMO.md`](docs/DEMO.md) — reviewer walkthrough
-- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — threats, vectors, mitigations
+- [`docs/VIDEO.md`](docs/VIDEO.md) — demo video outline
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — attacks, defenses, tests, and mutants
 - [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) — boundaries and open work
-- [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — notable changes
-- [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) — open items
-- [`docs/FEEDBACK.md`](docs/FEEDBACK.md) — Uniswap v4 developer friction encountered while building
-- [`docs/adr/ADR-001-architecture.md`](docs/adr/ADR-001-architecture.md) — architecture decisions
-- [`docs/adr/ADR-002-oracle-and-rebalance-swap.md`](docs/adr/ADR-002-oracle-and-rebalance-swap.md) — oracle and rebalance decisions
-- [`docs/adr/ADR-003-protocol-nav-loss-floor.md`](docs/adr/ADR-003-protocol-nav-loss-floor.md) — protocol NAV-loss floor
+- [`docs/prior-art.md`](docs/prior-art.md) — searched-set comparison
+- [`docs/adr`](docs/adr) — architecture and protocol decisions
 
-## Partner integrations
+## Prior art
 
-No partner integrations. There is no partner SDK, adapter, route or partner-specific callback in
-`contracts/src`, `contracts/script` or `frontend/`. <!-- claim:RUD-020 -->
+| Neighbor | Bounded mechanism | Rudder contrast |
+| --- | --- | --- |
+| Invariant | tick bounds and minimum range width | per-vault mandate adds centre shift, interval, TWAP distance, price impact, and delayed loosening <!-- claim:RUD-021 --> |
+| CoPool Hook | token selection, balances, and pooled liquidity | per-depositor hold-basis fees and share-based exits are in the code and tests <!-- claim:RUD-022 --> |
+| TickRangeHook | tick lower and upper bounds | width, shift, interval, TWAP distance, and price impact checks <!-- claim:RUD-023 --> |
+| M0 Tick Range Hook | tick lower and upper bounds | width, shift, interval, TWAP distance, and price impact checks <!-- claim:RUD-024 --> |
+| CuratedLP | tick ordering, spacing, interval, fee cap, and delegation bounds | hold-basis fees and a flow-invariant alpha ranking <!-- claim:RUD-025 --> |
+| Sentinel v4 | oracle deviation, yield thresholds, and automation width fallback | bounds tied to a per-vault mandate with delayed loosening <!-- claim:RUD-026 --> |
+| Ghostbot | ticks, cooldown, fee change, and signal freshness | performance evaluated per depositor against a hold basket <!-- claim:RUD-027 --> |
 
-## Built during the hookathon
-
-Listed from `git log` dates since 2026-11-16:
-
-- 2026-11-17: cumulative-tick oracle correction; zero-impact rebalance handling; bounded alpha
-  history and leaderboard; deposit, withdrawal and rebalance invariants; ranking and flow tests;
-  oracle tests under optimization; seed and activity scripts; deployment commands; hookathon
-  orientation; pull request merge `134d7b0`.
-- 2026-11-18: withdrawal independence fix and tests; evidence write permission; bounded invariant
-  handler with action and revert counters; measured operating numbers; review findings; mutation
-  harness and its result table.
-- 2026-11-19: reproducible prior-art search, generated evidence artifacts and prior-art comparison;
-  mutation result publication.
-
-## Credits
-
-- Uniswap v4 core (`v4-core`) and periphery (`v4-periphery`)
-- OpenZeppelin contracts
-- The Uniswap v3 cumulative-price oracle design
-- Atrium Academy UHI Hook Directory (`AtriumAcademy/UHI-Hook-Data`)
-- Uniswap hooklist (`Uniswap/hooklist`)
-
-The reproducible search and neighbor comparison are in [`docs/prior-art.md`](docs/prior-art.md).
-
-| Neighbor | Evidence level | Bounded mechanism | Rudder contrast |
-| --- | --- | --- | --- |
-| Invariant | code read, commit `476778e` | tick bounds and minimum range width | per-vault mandate adds centre shift, interval, TWAP distance and price impact with delayed loosening | <!-- claim:RUD-021 -->
-| CoPool Hook | code read, commit `9bdd059` | token selection, balances and pooled liquidity | per-depositor hold-basis fees and share-based exits are in the Rudder code and tests | <!-- claim:RUD-022 -->
-| TickRangeHook | code read, explorer source | tick lower and upper bounds | Rudder checks width, shift, interval, TWAP distance and price impact | <!-- claim:RUD-023 -->
-| M0 Tick Range Hook | code read, explorer source | tick lower and upper bounds | Rudder checks width, shift, interval, TWAP distance and price impact | <!-- claim:RUD-024 -->
-| CuratedLP | code read, commit `0bcce80` | tick ordering, spacing, interval, fee cap and delegation bounds | Rudder adds hold-basis fees and a flow-invariant alpha ranking | <!-- claim:RUD-025 -->
-| Sentinel v4 | code read, commit `5aa883e` | oracle deviation, yield thresholds and automation width fallback | Rudder ties bounds to a per-vault mandate and timelocked loosening | <!-- claim:RUD-026 -->
-| Ghostbot | code read, commit `0ca2b56` | ticks, cooldown, fee change and signal freshness | Rudder evaluates performance per depositor against a hold basket | <!-- claim:RUD-027 -->
-
-## Known limitations
-
-### Not audited
-
-Rudder has not been audited. The tests and evidence artifacts are local checks, not a security
-review. <!-- claim:RUD-028 -->
-
-## Demo
-
-Demo video: `<placeholder>`
-
-## Deployed addresses
-
-Deployed addresses table:
-
-| Contract | Address |
-| --- | --- |
-| RudderHook | 0x19e5C142eF99698474E51E0CBcDFF768816c8880 |
-| StrategyRegistry | 0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3 |
-| RudderVault implementation | 0x8A4e537889725c4A90F652657a9911B07D85FCb1 |
-| VaultFactory | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
-| PoolManager | 0x00B036B58a818B1BC34d502D3fE730Db729e62AC |
-| Token0 | 0x1474d31bf469dEd9cae717CEDCF7F04e0F7aFc3b |
-| Token1 | 0x38cC31de13281F81e4b88aEC290FE28616c5c4e6 |
+The table is drawn from the searched-set comparison in [`docs/prior-art.md`](docs/prior-art.md). That file states the search scope and what the comparison does not claim.
