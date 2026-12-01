@@ -22,11 +22,11 @@ each item is either an accepted design trade-off or work that is not yet done.
   against, so the vault's initial deposit and initial range-set bypass the oracle-readiness gate. Every
   later deposit and rebalance requires a ready oracle; the exemption is a one-way flag that
   never re-opens.
-- **Price-impact checks have two scopes.** The spot-versus-TWAP pre-check and the post-swap check in a
-  rebalance use the curator's own `maxPriceImpactBps`, which can be set up to `10_000` bps in
-  [`EnvelopeLib.sol`](../contracts/src/libraries/EnvelopeLib.sol). The `50` bps
-  `PROTOCOL_MAX_PRICE_IMPACT_BPS` cap covers deposits and the vault's own swap in
-  [`RudderVault.sol`](../contracts/src/RudderVault.sol).
+- **Price-impact checks share one ceiling.** A curator can set `maxPriceImpactBps` up to `10_000` bps
+  in [`EnvelopeLib.sol`](../contracts/src/libraries/EnvelopeLib.sol), but deposits, the rebalance
+  pre-check, the vault's own swap, and the post-swap re-check all use the tighter of that value and
+  `PROTOCOL_MAX_PRICE_IMPACT_BPS = 50` in [`RudderVault.sol`](../contracts/src/RudderVault.sol). A
+  wide envelope cannot widen the deviation accepted on any path.
 - **Deposits are priced at the TWAP.** Spot can differ by about `1%` (`109` bps in the recorded guard
   case) before the deposit reverts; see [`evidence/deposit_guard.json`](../evidence/deposit_guard.json).
 - **The leaderboard is size-blind.** Alpha is a dimensionless return, so a single-LP vault can be used

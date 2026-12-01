@@ -33,6 +33,9 @@ A row proves the listed mutant is killed in the local suite; it does not claim a
 | Foreign address calls hook liquidity callbacks | Hook gate accepts factory-created vaults only ([source](../contracts/src/RudderHook.sol)) | `test_NonFactoryAddressRejectedByHookGate` | `is_vault_gate` |
 | Deposit uses manipulated spot against TWAP | Vault applies the capped deviation guard ([source](../contracts/src/RudderVault.sol), [evidence](../evidence/deposit_guard.json)) | `test_DepositRejectedWhenSpotDeviatesFromTwap` | `deposit_deviation_guard` |
 | Curator removes the protocol spot-deviation cap | Vault applies the protocol cap ([source](../contracts/src/RudderVault.sol)) | `test_DepositRejectedAboveProtocolCap` | `protocol_price_impact_cap` |
+| Curator widens the rebalance swap cap beyond the protocol ceiling | Swap limit uses the tighter cap ([source](../contracts/src/RudderVault.sol)) | `test_RebalanceStopsAtPriceLimitAndLeavesResidual` | `swap_protocol_price_impact_cap` |
+| Curator widens the pre-rebalance cap beyond the protocol ceiling | Pre-swap check uses the tighter cap ([source](../contracts/src/RudderVault.sol)) | `test_RebalanceRejectsDeviatedSpotAboveProtocolCap` | `rebalance_pre_protocol_price_impact_cap` |
+| Curator widens the post-rebalance cap beyond the protocol ceiling | Source-level cap check keeps the post-swap re-check on the tighter cap ([source](../contracts/src/RudderVault.sol)) | `test_RebalancePriceImpactCapsUseProtocolCeiling` | `rebalance_post_protocol_price_impact_cap` |
 | Bad oracle state blocks an LP exit | Withdrawal pays pro rata without fewer than two samples ([source](../contracts/src/RudderVault.sol)) | `test_WithdrawWithFewerThanTwoSamplesPaysProRata` | `withdraw_oracle_gate` |
 | Stale oracle charges a curator fee | Fee is zero when the oracle is not ready ([source](../contracts/src/RudderVault.sol)) | `test_WithdrawZeroFeeWhenOracleStale` | `fee_when_oracle_not_ready` |
 | Curator loosens an envelope field without a check | Tightening rejects any looser field ([source](../contracts/src/StrategyRegistry.sol)) | `test_TightenRevertsWhenAnyFieldLooser` | `tighten_envelope` |
@@ -64,8 +67,8 @@ No score is assigned here. The table points to records a reviewer can run or rea
 
 See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for the maintained list. The main boundaries are:
 the hold benchmark overstates skill, the NAV-loss bound and daily bucket are rebalance-accounting
-guards rather than market drawdown protection, the price-impact pre-check uses the curator's own
-limit up to `10_000` bps while the `50` bps protocol cap applies to deposits and the vault's own swap
+guards rather than market drawdown protection, every price-impact guard uses the tighter of the
+curator's limit up to `10_000` bps and the `50` bps protocol cap
 ([source](../contracts/src/libraries/EnvelopeLib.sol), [source](../contracts/src/RudderVault.sol)),
 the leaderboard is size-blind, there is no high-water mark, the contracts are on a testnet, and there
 is no third-party audit.

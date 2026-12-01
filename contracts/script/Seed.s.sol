@@ -88,7 +88,7 @@ contract Seed is Script {
             maxCenterShift: 600,
             maxTwapDistanceTicks: 1200,
             minRebalanceInterval: 3600,
-            maxPriceImpactBps: 200,
+            maxPriceImpactBps: 50,
             maxNavLossBps: -50,
             maxDailyNavLossBps: 200
         });
@@ -97,7 +97,7 @@ contract Seed is Script {
             maxCenterShift: 1200,
             maxTwapDistanceTicks: 2400,
             minRebalanceInterval: 1800,
-            maxPriceImpactBps: 500,
+            maxPriceImpactBps: 50,
             maxNavLossBps: -100,
             maxDailyNavLossBps: 500
         });
@@ -106,7 +106,7 @@ contract Seed is Script {
             maxCenterShift: 2400,
             maxTwapDistanceTicks: 4800,
             minRebalanceInterval: 600,
-            maxPriceImpactBps: 1000,
+            maxPriceImpactBps: 50,
             maxNavLossBps: -200,
             maxDailyNavLossBps: 1000
         });

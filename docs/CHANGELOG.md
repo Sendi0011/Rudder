@@ -6,6 +6,8 @@ entries are grouped by the date they landed on `main`.
 ## Unreleased
 
 ### Added
+- **Global price-impact ceiling.** Deposits, the rebalance pre-check, the vault's own swap and the
+  post-swap re-check use the tighter of the envelope limit and the `50` bps protocol cap.
 - **Bounded delegation.** `EnvelopeLib` defines per-strategy bounds (range width, centre shift,
   interval, price impact, NAV loss, distance from the TWAP tick). `RudderVault.rebalance` validates
   every bound on-chain and reverts on violation, so a curator can steer but never act outside its

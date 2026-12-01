@@ -84,6 +84,29 @@ contract RebalanceSwapTest is RudderIntegrationBase {
         vm.warp(block.timestamp + 10);
     }
 
+    function _impactBps(uint160 spot, uint160 twap) internal pure returns (uint32) {
+        if (twap == 0) return 0;
+        uint256 diff = spot > twap ? uint256(spot - twap) : uint256(twap - spot);
+        uint256 bps = (diff * 10_000) / uint256(twap);
+        return bps > type(uint32).max ? type(uint32).max : uint32(bps);
+    }
+
+    function _count(string memory text, string memory pattern) internal pure returns (uint256 n) {
+        bytes memory t = bytes(text);
+        bytes memory p = bytes(pattern);
+        if (p.length == 0) return 0;
+        for (uint256 i; i + p.length <= t.length; ++i) {
+            bool matched = true;
+            for (uint256 j; j < p.length; ++j) {
+                if (t[i + j] != p[j]) {
+                    matched = false;
+                    break;
+                }
+            }
+            if (matched) ++n;
+        }
+    }
+
     // ------------------------------------------------------------------
     // swap direction: the excess side is swapped out, the needed side is bought
     // ------------------------------------------------------------------
@@ -136,7 +159,7 @@ contract RebalanceSwapTest is RudderIntegrationBase {
     ///         limit, the rebalance still succeeds, and the unswapped side is left idle.
     function test_RebalanceStopsAtPriceLimitAndLeavesResidual() public {
         Envelope memory env = _envelope();
-        env.maxPriceImpactBps = 10;
+        env.maxPriceImpactBps = 10_000;
         RudderVault v = _prime(env, 1000e18, 10e18);
         uint160 before = _sqrtPrice();
 
@@ -145,7 +168,7 @@ contract RebalanceSwapTest is RudderIntegrationBase {
 
         uint160 afterP = _sqrtPrice();
         uint256 moved = afterP > before ? afterP - before : before - afterP;
-        assertLe(moved, uint256(before) / 500 + 1, "swap moved past the price-impact limit");
+        assertLe(moved, uint256(before) / 200 + 1, "swap moved past the protocol cap");
         assertGt(token1.balanceOf(address(v)), 1e18, "limit should have left token1 idle");
     }
 
@@ -237,5 +260,28 @@ contract RebalanceSwapTest is RudderIntegrationBase {
         uint256 post = v.totalAssetsValue();
 
         assertGe(post + 1, pre - (pre * 100) / 10_000, "post-rebalance NAV broke the loss bound");
+    }
+
+    function test_RebalanceRejectsDeviatedSpotAboveProtocolCap() public {
+        Envelope memory env = _envelope();
+        env.maxPriceImpactBps = 10_000;
+        RudderVault v = _primeWithTinySamples(env);
+        _swap(true, -int256(50e18));
+
+        uint160 twap = hook.consult(key, hook.TWAP_WINDOW());
+        uint32 impact = _impactBps(_sqrtPrice(), twap);
+        assertGt(impact, v.PROTOCOL_MAX_PRICE_IMPACT_BPS());
+
+        vm.expectRevert(
+            abi.encodeWithSelector(EnvelopeLib.PriceImpactTooHigh.selector, impact, v.PROTOCOL_MAX_PRICE_IMPACT_BPS())
+        );
+        vm.prank(curator);
+        v.rebalance(-600, 600);
+    }
+
+    function test_RebalancePriceImpactCapsUseProtocolCeiling() public {
+        string memory src = vm.readFile("contracts/src/RudderVault.sol");
+        assertEq(_count(src, "env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS"), 4);
+        assertEq(_count(src, "EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), postCap);"), 1);
     }
 }

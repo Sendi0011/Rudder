@@ -68,7 +68,7 @@ The searched-set comparison records neighbors that bound ticks or delegate manag
 
 ## Known limits
 
-- The spot-versus-TWAP pre-check and the post-swap check in a rebalance use the curator's own price-impact limit, which can be set up to `10_000` bps ([source](contracts/src/libraries/EnvelopeLib.sol)). The `50` bps protocol cap applies to deposits and to the vault's own swap ([source](contracts/src/RudderVault.sol), [evidence](evidence/deposit_guard.json)).
+- Every spot-versus-TWAP guard (deposit, rebalance pre-check, vault swap, and post-swap re-check) uses the tighter of the curator's price-impact limit and the `50` bps protocol cap; a `10_000` bps envelope cannot loosen it ([source](contracts/src/RudderVault.sol), [test](contracts/test/RebalanceSwap.t.sol), [evidence](evidence/rebalance_bounds.json)). <!-- claim:RUD-033 -->
 - The leaderboard is size-blind because alpha is a dimensionless return; a single-LP vault can be used to shape a rank ([source](contracts/src/StrategyRegistry.sol), [test](contracts/test/Registry.t.sol)).
 - Deposits are priced at the TWAP. A local guard case measured spot `109` bps away from the TWAP before reverting ([evidence](evidence/deposit_guard.json)).
 - Performance fees are zero when the oracle is stale, and there is no high-water mark in the fee path ([source](contracts/src/RudderVault.sol), [test](contracts/test/Lifecycle.t.sol)).

@@ -50,7 +50,7 @@ curator-operated vaults that steer a single LP range inside an on-chain mandate.
 | `maxCenterShift` | Maximum move of the range centre against the TWAP tick |
 | `minRebalanceInterval` | Minimum seconds between rebalances |
 | `maxTwapDistanceTicks` | Maximum distance between the range centre and the TWAP tick |
-| `maxPriceImpactBps` | Maximum swap price impact |
+| `maxPriceImpactBps` | Maximum spot-vs-TWAP deviation, capped at `50` bps by the vault |
 | `maxNavLossBps` | Maximum TWAP NAV loss charged to one rebalance |
 | `maxDailyNavLossBps` | Maximum cumulative TWAP NAV loss charged in a rolling day |
 
@@ -65,6 +65,7 @@ reads the live envelope on each rebalance and charges `maxDailyNavLossBps` to a 
 - The envelope width is never exceeded by the live position.
 - `rebalance` reverts if any envelope bound (width, centre shift, interval, price impact, NAV loss,
   daily NAV-loss budget, distance from the TWAP tick) is violated.
+- Every price-impact guard uses the tighter of `maxPriceImpactBps` and the `50` bps protocol cap.
 - The loss bucket never exceeds its capacity and the sum of charged micro-bps in any rolling day stays
   inside the daily budget; deposit, withdrawal and alpha-poke paths do not read the bucket.
 - The hook's add gate never seats a vault's liquidity outside its envelope, even if the vault skips

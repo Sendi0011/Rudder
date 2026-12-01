@@ -91,6 +91,8 @@ From `broadcast/Seed.s.sol/1301/run-latest.json` (not committed):
 - Seed state: `contracts/seed.json` exists, pool tick `0` equals `START_TICK`, and all three vaults
   hold liquidity: vault0 `3383749980973837142785`, vault1 `1717249943619917122385`, vault2
   `884374709427154703939`.
+- Current `Seed.s.sol` sets `maxPriceImpactBps` to `50` for all three tiers; the recorded seed state
+  above predates that change.
 - Fork lifecycle test at commit `aabf306`: `[PASS] test_Fork_DepositSwapRebalanceWithdraw()`,
   `1 passed; 0 failed; 0 skipped`.
 
@@ -148,6 +150,9 @@ bash scripts/verify-deployment.sh --phase full
 
 Recorded output:
 
+The table below predates the cap checks; rerunning after the next deployment adds `vault price impact
+cap` and, in `--phase full`, `strategy 0 price impact cap` through `strategy 2 price impact cap`.
+
 ```text
 $ bash scripts/verify-deployment.sh --phase deploy
 | Check | Result | Detail |
@@ -201,6 +206,7 @@ DEPLOYMENTS_OK: 6 addresses
 
 The check prints a pass/fail table and exits non-zero on any failure. It compares the README with the
 artifact and, when addresses are present, checks runtime code hashes, hook/registry bindings,
-`hook.owner()` against `OWNER`, and `hook.isOracleReady(poolKey)` after activity through
+`hook.owner()` against `OWNER`, the `50` bps protocol price-impact cap, the seeded `maxPriceImpactBps`
+values in full phase, and `hook.isOracleReady(poolKey)` after activity through
 `UNICHAIN_SEPOLIA_RPC_URL`. Immutable slots are zeroed in both the compiled artifact and the on-chain
 runtime before hashing, so constructor-bound addresses are ignored. It does not send a transaction.

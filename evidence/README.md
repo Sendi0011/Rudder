@@ -13,7 +13,7 @@ Normal test runs leave these files unchanged.
 
 - `oracle_gas.json` — `consult` gas at the start and at ring capacity.
 - `twap_accuracy.json` — spot and TWAP ticks around a step change.
-- `rebalance_bounds.json` — live envelope fields and a measured rebalance.
+- `rebalance_bounds.json` — live envelope fields, the effective price-impact cap and a measured rebalance.
 - `deposit_guard.json` — spot/TWAP deviation and the deposit cap that rejects it.
 - `flow_invariance.json` — alpha under size changes and mid-window flows.
 - `rebalance_alpha_cost.json` — NAV and alpha loss from a measured rebalance.
