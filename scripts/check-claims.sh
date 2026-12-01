@@ -5,15 +5,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLAIMS="$ROOT/docs/CLAIMS.md"
 README="$ROOT/README.md"
 PRIOR_ART="$ROOT/docs/prior-art.md"
+THREAT_MODEL="$ROOT/docs/THREAT_MODEL.md"
+MUTATIONS="$ROOT/evidence/mutation.md"
 
-for required in "$CLAIMS" "$README" "$PRIOR_ART"; do
+for required in "$CLAIMS" "$README" "$PRIOR_ART" "$THREAT_MODEL" "$MUTATIONS"; do
     if [ ! -f "$required" ]; then
         echo "missing ${required#$ROOT/}" >&2
         exit 1
     fi
 done
 
-python3 - "$CLAIMS" "$README" "$PRIOR_ART" "$ROOT" <<'PY'
+python3 - "$CLAIMS" "$README" "$PRIOR_ART" "$ROOT" "$THREAT_MODEL" "$MUTATIONS" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -22,6 +24,8 @@ claims = Path(sys.argv[1])
 readme = Path(sys.argv[2])
 prior_art = Path(sys.argv[3])
 root = Path(sys.argv[4])
+threat_model = Path(sys.argv[5])
+mutations_path = Path(sys.argv[6])
 lines = claims.read_text(encoding="utf-8").splitlines()
 try:
     start = lines.index("## Claims")
@@ -65,7 +69,51 @@ for path in test_files:
         if found:
             test_definitions.add(found.group(1))
 
-failures = []
+threat_lines = threat_model.read_text(encoding="utf-8").splitlines()
+try:
+    threat_start = threat_lines.index("## Attack and defense")
+except ValueError:
+    raise SystemExit("Attack and defense section not found")
+threat_end = next(
+    (i for i in range(threat_start + 1, len(threat_lines)) if threat_lines[i].startswith("## ")),
+    len(threat_lines),
+)
+threat_header = [cell.strip() for cell in threat_lines[threat_start + 1].strip().strip("|").split("|")]
+expected_threat_header = ["Attack", "Defense", "Proving test", "Mutant"]
+if threat_header != expected_threat_header:
+    raise SystemExit(f"threat header must be: {' | '.join(expected_threat_header)}")
+
+mutation_names = set()
+for line in mutations_path.read_text(encoding="utf-8").splitlines():
+    if line.startswith("| ") and not line.startswith("| ---"):
+        first_cell = line.strip().strip("|").split("|")[0].strip().strip("`")
+        if first_cell and first_cell != "Mutation":
+            mutation_names.add(first_cell)
+
+threat_failures = []
+threat_rows = 0
+for line in threat_lines[threat_start + 2 : threat_end]:
+    if not line.startswith("| ") or line.startswith("| ---"):
+        continue
+    cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+    threat_rows += 1
+    if len(cells) != 4:
+        threat_failures.append(f"threat row must have four cells: {line}")
+        continue
+    attack, defense, proving_test, mutant = cells
+    test_name = proving_test.strip("` ")
+    mutant_name = mutant.strip("` ")
+    if not attack or not defense:
+        threat_failures.append(f"threat row needs attack and defense: {line}")
+    if test_name not in test_definitions:
+        threat_failures.append(f"missing proving test: {test_name}")
+    if mutant_name not in mutation_names:
+        threat_failures.append(f"missing mutant: {mutant_name}")
+
+if not threat_rows:
+    threat_failures.append("no attack and defense rows found")
+
+failures = threat_failures
 seen = set()
 for claim, code, test, evidence, reproduce, limit in rows:
     matches = row_marker.findall(claim)
@@ -123,4 +171,5 @@ if failures:
     raise SystemExit(1)
 
 print(f"CLAIMS_OK: {len(rows)} claims checked, {len(source_markers)} markers covered")
+print(f"THREAT_OK: {threat_rows} attack rows checked against tests and mutants")
 PY

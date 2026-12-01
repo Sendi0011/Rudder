@@ -4,6 +4,29 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 README="$ROOT/README.md"
 
+python3 - "$README" "$ROOT" <<'PY'
+import subprocess
+import sys
+from pathlib import Path
+
+readme_path = Path(sys.argv[1])
+root = Path(sys.argv[2])
+text = readme_path.read_text(encoding="utf-8")
+begin = "<!-- BEGIN GENERATED DEPLOYMENTS -->"
+end = "<!-- END GENERATED DEPLOYMENTS -->"
+if begin not in text or end not in text:
+    raise SystemExit("generated deployments markers not found in README.md")
+if text.count(begin) != 1 or text.count(end) != 1:
+    raise SystemExit("generated deployments markers must appear once")
+section = text.split(begin, 1)[1].split(end, 1)[0].strip("\n")
+expected = subprocess.check_output(
+    ["python3", str(root / "scripts" / "render-deployments.py")], text=True
+).strip("\n")
+if section != expected:
+    raise SystemExit("README deployments table does not match scripts/render-deployments.py")
+print("README deployments table matches contracts/deployments.json.")
+PY
+
 if ! grep -q '^## Numbers$' "$README"; then
     echo "Numbers section not found; skipping."
     exit 0
