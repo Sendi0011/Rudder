@@ -84,20 +84,20 @@ The table below is generated from [`contracts/deployments.json`](contracts/deplo
 | Contract | Address | Explorer |
 | --- | --- | --- |
 | PoolManager | `0x00B036B58a818B1BC34d502D3fE730Db729e62AC` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x00b036b58a818b1bc34d502d3fe730db729e62ac) |
-| RudderHook | `0x19e5C142eF99698474E51E0CBcDFF768816c8880` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x19e5c142ef99698474e51e0cbcdff768816c8880) |
-| StrategyRegistry | `0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x5c0638eaff9f0288a5fce0589739f90f8e81d2f3) |
-| VaultFactory | `0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xef7e8c81a7b5c23d70390b481f30524b9c98cc0b) |
-| RudderVault implementation | `0x8A4e537889725c4A90F652657a9911B07D85FCb1` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x8a4e537889725c4a90f652657a9911b07d85fcb1) |
-| VaultMigrator | `0xD8bd8901d773F877b99d9e062435fA86C9eb2b91` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xd8bd8901d773f877b99d9e062435fa86c9eb2b91) |
+| RudderHook | `0xCAF13Fd7043EEd52d8FB5C720197093914c88880` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xcaf13fd7043eed52d8fb5c720197093914c88880) |
+| StrategyRegistry | `0x4fE4950a62092D80CC6DCAd4dBF1Ce5Be69f6bBd` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x4fe4950a62092d80cc6dcad4dbf1ce5be69f6bbd) |
+| VaultFactory | `0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x69a341b91b9cb8ae1964c7a093ef919a7d7b93f6) |
+| RudderVault implementation | `0xFEc3ed584670f96E6bf61A4aBB8cf3A31626d3c5` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xfec3ed584670f96e6bf61a4abb8cf3a31626d3c5) |
+| VaultMigrator | `0x86e13f5Ed4F1d33492ae694C1b17E8F1b553C864` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x86e13f5ed4f1d33492ae694c1b17e8f1b553c864) |
 <!-- END GENERATED DEPLOYMENTS -->
 
 ## Live proof
 
 Transaction links are recorded in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
-- Deploy: [StrategyRegistry](https://sepolia.uniscan.xyz/tx/0x2dfb7181481d32e04d2ad2483e586c461308b725fe4fe8c4145ec21aac296a8c), [RudderHook](https://sepolia.uniscan.xyz/tx/0x74fcb22b2db7855657773836904c4d1792eac59698ffe70ec9e7f3133ef2db59), [VaultFactory](https://sepolia.uniscan.xyz/tx/0x2c9760e1427c3e7099a08cbfba6245961a318b6a5b730d00216825daf519d006), [hook factory binding](https://sepolia.uniscan.xyz/tx/0x66648e2b8021f89c0b87272ed0050a668), [registry factory binding](https://sepolia.uniscan.xyz/tx/0xc8e822588bfd37eb0624365fb4d1d395f2359d8dabc040571280d4d4cb4adb2d), [VaultMigrator](https://sepolia.uniscan.xyz/tx/0xff07230c4624527237a193aaa7f8496f3a3fddbab734014e198f72e0c86933fb).
-- Seed: [pool initialize](https://sepolia.uniscan.xyz/tx/0x2ffe97d7b3641bd44165bbcc67cf484b0ba52236a94dc509b2a85db368de258d), [strategy 0 registration](https://sepolia.uniscan.xyz/tx/0x3dd7ed6f5ac4370c732482a849ea030b135d604ff166592191e36cbaad4fdb89), [vault0 creation](https://sepolia.uniscan.xyz/tx/0x0e07e59750884f0cba55e25b91227ee0b0a6f9764d70cca1d534bdf53d679917), [vault0 deposit](https://sepolia.uniscan.xyz/tx/0xa9feccafc21d02afa103b24188c16be82126697ec3cdc9266ceac6d3d5d216e8).
-- Activity: [token0 approval](https://sepolia.uniscan.xyz/tx/0xf5c68d6d5203e48121d2bf8aaa5f0425d94976de43770ff80e5a560586e15fe2), [token1 approval](https://sepolia.uniscan.xyz/tx/0x1f8e2e3b302dee1a52f97917a5c73a4cf42109f02cd2975bfbda23b66db3bb41), [swap](https://sepolia.uniscan.xyz/tx/0x8a51ba866954f926170103665f8fdcdd8f3a9e7dfcf6ca6cb8f830eacfa2ae81).
+- Deploy: [StrategyRegistry](https://sepolia.uniscan.xyz/tx/0x39db5ddf3f268a1466a031621b892ccd9904801832a835171b22393c908cc103), [RudderHook](https://sepolia.uniscan.xyz/tx/0x6c81a0d8066e8b5d27fe202bdc98229d7a2ba429465f553504164317a24f3a31), [VaultFactory](https://sepolia.uniscan.xyz/tx/0x825d1c8b9d8d271c0b04e30807262a49777c7725c4ac11e1d2fe1f156d9693c7), [hook factory binding](https://sepolia.uniscan.xyz/tx/0x88f03c6fd01770302f295e80a1f252243de3c92fba42c71973041e12302d7677), [registry factory binding](https://sepolia.uniscan.xyz/tx/0xb9e594068f75c91563dffc137e183c63ac8f879abe8a7ce50ac16d15697faa4c), [VaultMigrator](https://sepolia.uniscan.xyz/tx/0x7fed6fc4c3d213bb61e86a6a51106c22db8a88f89a9e0e7b238a577838a8c666).
+- Seed: [pool initialize](https://sepolia.uniscan.xyz/tx/0x3625c72aac4507bc9fd2421eef725e05344f5a31958104bdc6d8496ec6c77e1a), [strategy 0 registration](https://sepolia.uniscan.xyz/tx/0x9cae467f7c4311856a075d2440d5991e400146ab6bc877bfbf0d36d4b7b0b838), [vault0 creation](https://sepolia.uniscan.xyz/tx/0x25c4839ae9c98129373e03b19ad4477074cb2a4128c54539bb2d26703b77d930), [vault0 deposit](https://sepolia.uniscan.xyz/tx/0x26bb68c677a894b93f513a7b0350a3dd2b28a23aff7b040f6954390120d8ab04).
+- Activity: [token0 approval](https://sepolia.uniscan.xyz/tx/0xea3d9bb4756165f9c4db467f6a1d11e251001f0e3feba48d086694bdf673ce66), [token1 approval](https://sepolia.uniscan.xyz/tx/0x6e2144b9dc93699a8e938eb2ba425e06bc0c67d80b636aa01e825ea1e81c4b0f), [swap](https://sepolia.uniscan.xyz/tx/0xbd89da2e5fcb33a152363140902cd72fc13f7b4984ebe5e4678ca4e54bb63086).
 
 ## Evidence
 

@@ -185,14 +185,23 @@ except (OSError, ValueError) as exc:
 
 table = {}
 lines = readme.read_text(encoding="utf-8").splitlines()
-start = next((i for i, line in enumerate(lines) if line.strip() == "## Deployed addresses"), None)
+start = next(
+    (
+        i
+        for i, line in enumerate(lines)
+        if line.strip() in ("## Deployed addresses", "## Deployed contracts")
+    ),
+    None,
+)
 if start is not None:
     for line in lines[start + 1 :]:
         if line.startswith("## "):
             break
         parts = [part.strip() for part in line.strip().strip("|").split("|")]
-        if len(parts) == 2 and parts[0] in keys and parts[1]:
-            table[parts[0]] = parts[1]
+        if len(parts) >= 2 and parts[0] in keys:
+            address = parts[1].strip("`")
+            if address:
+                table[parts[0]] = address
 
 if not any(data.get(key) for key in keys.values()):
     add("deployment artifact", not table, "DEPLOYMENTS_NONE" if not table else "README lists addresses")

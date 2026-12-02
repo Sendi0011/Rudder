@@ -1,24 +1,24 @@
 {
-  "recordedAt": "2026-11-25T07:16:00Z",
+  "recordedAt": "2026-12-02T04:38:20Z",
   "chainId": 1301,
   "source": "read-only eth_call and eth_getLogs against the public Unichain Sepolia RPC",
   "curators": [
     {
       "id": 0,
       "curator": "0xf55ad1AcDd9fE5b307F330ccD4D685A3040fb526",
-      "vault": "0x86fB893C2Dcb9EB5f16d8Fb641E827C610CA1f89",
+      "vault": "0xdF57eBEFF203e59DE8903e95dAc0AAED230500eA",
       "alpha": "0",
       "alphaSamples": "0",
       "shares": "200000000000000000000",
       "tickLower": -600,
       "tickUpper": 600,
-      "lastRebalanceTimestamp": 1795522746,
+      "lastRebalanceTimestamp": 1796153890,
       "envelope": {
         "maxRangeWidth": 1200,
         "maxCenterShift": 600,
         "maxTwapDistanceTicks": 1200,
         "minRebalanceInterval": 3600,
-        "maxPriceImpactBps": 200,
+        "maxPriceImpactBps": 50,
         "maxNavLossBps": -50,
         "maxDailyNavLossBps": 200
       }
@@ -26,19 +26,19 @@
     {
       "id": 1,
       "curator": "0xf55ad1AcDd9fE5b307F330ccD4D685A3040fb526",
-      "vault": "0xBFe8aD7DBF787bac8b49B85A922A641B85c33576",
+      "vault": "0x3C1E2FB276cd929f347F0cd740d65eb3fe1100CA",
       "alpha": "0",
       "alphaSamples": "0",
       "shares": "200000000000000000000",
       "tickLower": -1200,
       "tickUpper": 1200,
-      "lastRebalanceTimestamp": 1795522763,
+      "lastRebalanceTimestamp": 1796153908,
       "envelope": {
         "maxRangeWidth": 2400,
         "maxCenterShift": 1200,
         "maxTwapDistanceTicks": 2400,
         "minRebalanceInterval": 1800,
-        "maxPriceImpactBps": 500,
+        "maxPriceImpactBps": 50,
         "maxNavLossBps": -100,
         "maxDailyNavLossBps": 500
       }
@@ -46,19 +46,19 @@
     {
       "id": 2,
       "curator": "0xf55ad1AcDd9fE5b307F330ccD4D685A3040fb526",
-      "vault": "0xd9Ff3a77F9BD96D8De9E96ba977400cC2df63345",
+      "vault": "0xc7171a28a8970F9C0d19DB42717Ae90e66115b1e",
       "alpha": "0",
       "alphaSamples": "0",
       "shares": "200000000000000000000",
       "tickLower": -2400,
       "tickUpper": 2400,
-      "lastRebalanceTimestamp": 1795522785,
+      "lastRebalanceTimestamp": 1796153924,
       "envelope": {
         "maxRangeWidth": 4800,
         "maxCenterShift": 2400,
         "maxTwapDistanceTicks": 4800,
         "minRebalanceInterval": 600,
-        "maxPriceImpactBps": 1000,
+        "maxPriceImpactBps": 50,
         "maxNavLossBps": -200,
         "maxDailyNavLossBps": 1000
       }
@@ -66,51 +66,51 @@
   ],
   "rebalances": [
     {
-      "vault": "0x86fB893C2Dcb9EB5f16d8Fb641E827C610CA1f89",
+      "vault": "0xdF57eBEFF203e59DE8903e95dAc0AAED230500eA",
       "strategyId": 0,
       "tickLower": -600,
       "tickUpper": 600,
       "liquidity": "3383749980973837142785",
-      "txHash": "0x63e84d2d5572beb4bb09d928b4998ff7cebd1d30b704322d4d0ba30b4f6a772c",
-      "blockNumber": 68669934,
-      "timestamp": 1795522746
+      "txHash": "0x93cf9ce3b809c6c9ddafbca62ffed8fc30184e2ebbe496e62add7c39c691f0d8",
+      "blockNumber": 69301462,
+      "timestamp": 1796153890
     },
     {
-      "vault": "0xBFe8aD7DBF787bac8b49B85A922A641B85c33576",
+      "vault": "0x3C1E2FB276cd929f347F0cd740d65eb3fe1100CA",
       "strategyId": 1,
       "tickLower": -1200,
       "tickUpper": 1200,
       "liquidity": "1717249943619917122385",
-      "txHash": "0x0f77bbcc172e8aaac59d16a2586c6bdb93132c34425ade3f486ed7ebc593f5ef",
-      "blockNumber": 68669951,
-      "timestamp": 1795522763
+      "txHash": "0xb534517a67f884e768ec109a6ef18d599b64bbfec030ba109da08ada89cf2bdb",
+      "blockNumber": 69301480,
+      "timestamp": 1796153908
     },
     {
-      "vault": "0xd9Ff3a77F9BD96D8De9E96ba977400cC2df63345",
+      "vault": "0xc7171a28a8970F9C0d19DB42717Ae90e66115b1e",
       "strategyId": 2,
       "tickLower": -2400,
       "tickUpper": 2400,
       "liquidity": "884374709427154703939",
-      "txHash": "0xbf16a444653b043c35a15e895fa6618d553a2e7611ac8f8eec2af56709b4109d",
-      "blockNumber": 68669973,
-      "timestamp": 1795522785
+      "txHash": "0xc1be478437bcbf67423a5e6c6eecb97eb2782e64abff7990acf2fbd37d9ac22f",
+      "blockNumber": 69301496,
+      "timestamp": 1796153924
     }
   ],
   "oracle": {
     "ready": false,
-    "samples": 16,
-    "lastTimestamp": 1795588446,
-    "lastTickCumulative": "-3504",
+    "samples": 7,
+    "lastTimestamp": 1796156003,
+    "lastTickCumulative": "-756",
     "maxAgeSeconds": 3600,
     "paused": false
   },
   "twap": [
     { "secondsAgo": 0, "tick": -1 },
-    { "secondsAgo": 300, "tick": 0 },
-    { "secondsAgo": 600, "tick": 0 },
-    { "secondsAgo": 900, "tick": 0 },
-    { "secondsAgo": 1200, "tick": 0 },
-    { "secondsAgo": 1500, "tick": 0 },
-    { "secondsAgo": 1800, "tick": 0 }
+    { "secondsAgo": 300, "tick": -1 },
+    { "secondsAgo": 600, "tick": -1 },
+    { "secondsAgo": 900, "tick": -1 },
+    { "secondsAgo": 1200, "tick": -1 },
+    { "secondsAgo": 1500, "tick": -1 },
+    { "secondsAgo": 1800, "tick": -1 }
   ]
 }

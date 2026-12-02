@@ -1,5 +1,6 @@
 {
   "centerShift": 0,
+  "effectivePriceImpactCapBps": 50,
   "elapsed": 20,
   "liquidity": "504106568546075814542247",
   "lower": -300,
@@ -10,6 +11,7 @@
   "maxTwapDistanceTicks": 6000,
   "minRebalanceInterval": 1,
   "navChangeBps": -5,
+  "protocolPriceImpactCapBps": 50,
   "spotTwapDeviationBps": 0,
   "upper": 300,
   "width": 600

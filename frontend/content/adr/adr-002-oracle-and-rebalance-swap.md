@@ -29,10 +29,11 @@ allowed to add liquidity through the hook.
 - **Rebalance swaps the excess side through the pool.** A rebalance removes liquidity, computes the
   mix the new range needs at the current price (all token0 above the range, all token1 below, else the
   liquidity-math ratio), and swaps the excess as exact input inside `unlock`. The `sqrtPriceLimitX96`
-  is derived from the TWAP and the impact cap; the cap is the tighter of the envelope and the protocol
-  ceiling so a rebalance can never push the pool past what deposits accept. Realized price impact and
-  NAV loss are re-checked on-chain after the swap; a swap that hits its limit leaves the unswapped side
-  idle rather than reverting. Curators never supply metrics.
+  is derived from the TWAP and the tighter of `min(envelope.maxPriceImpactBps,
+  PROTOCOL_MAX_PRICE_IMPACT_BPS)`, so a rebalance can never push the pool past what deposits accept.
+  The same tighter cap applies to the pre-swap spot check and the post-swap re-check. Realized price
+  impact and NAV loss are re-checked on-chain after the swap; a swap that hits its limit leaves the
+  unswapped side idle rather than reverting. Curators never supply metrics.
 - **Hook-native envelope enforcement (defense in depth).** `beforeAddLiquidity` independently enforces
   the live envelope for any registered vault: tick-spacing alignment, `maxRangeWidth`,
   `maxTwapDistanceTicks` from the TWAP tick, and `minRebalanceInterval` between range-setting adds.
