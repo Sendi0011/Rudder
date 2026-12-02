@@ -52,7 +52,7 @@ This page is part of the rendered frontend docs. It has no separate source file 
 `;
 
 function titleOf(markdown, fallback) {
-  const match = markdown.match(/^#\s+(.+)$/m);
+  const match = markdown.match(/^#\s+(.+)$/m) || markdown.match(/<h1[^>]*>\s*([^<]+?)\s*<\/h1>/i);
   return match?.[1]?.trim() || fallback;
 }
 

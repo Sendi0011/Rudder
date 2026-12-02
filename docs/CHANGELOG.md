@@ -1,46 +1,174 @@
 # Changelog
 
-All notable changes to Rudder are recorded here. Rudder has not cut a tagged release yet;
-entries are grouped by the date they landed on `main`.
+All notable changes to Rudder are recorded here. Rudder has not cut a tagged release yet.
+Entries are grouped by the date they landed on `main`.
 
 ## Unreleased
 
-### Added
-- **Global price-impact ceiling.** Deposits, the rebalance pre-check, the vault's own swap and the
-  post-swap re-check use the tighter of the envelope limit and the `50` bps protocol cap.
-- **Bounded delegation.** `EnvelopeLib` defines per-strategy bounds (range width, centre shift,
-  interval, price impact, NAV loss, distance from the TWAP tick). `RudderVault.rebalance` validates
-  every bound on-chain and reverts on violation, so a curator can steer but never act outside its
-  mandate.
-- **Curated liquidity vaults.** `RudderVault` custodies LP assets and holds a single Uniswap v4
-  position opened through `PoolManager.unlock` (no PositionManager NFT) plus idle balances.
-  Withdrawals are always pro-rata and never revert on a bad oracle.
-- **Manipulation-resistant oracle.** `RudderHook` records prices in `beforeSwap` (the pre-swap
-  price) into a fixed-capacity ring buffer, collapsing intra-block pushes to one sample per
-  timestamp, and serves a time-weighted average via `consult`.
-- **Strategy registry.** `StrategyRegistry` stores envelopes and curator identity, supports instant
-  tightening and 24h-timelocked loosening, and ranks strategies by per-interval alpha versus a
-  hold benchmark. AUM and volume never feed the ranking.
-- **Vault factory.** `VaultFactory` clones vaults as minimal proxies and requires the pool to be
-  already initialized and to use the single pinned hook at creation time.
-- **Migration.** `VaultMigrator` moves an LP's position between vaults of the same pool in one
-  transaction, crystallizing any performance fee before redeposit.
-- **Deployment.** `Deploy.s.sol` mines a CREATE2 salt at runtime so the hook lands at an address
-  whose low bits encode its permissions, and writes `contracts/deployments.json`. A networked fork
-  test (`Fork.t.sol`) runs the full lifecycle against Unichain Sepolia when an RPC is configured.
+### 2026-12-02
 
-### Security
-- Deposits priced off a manipulated spot are rejected once the oracle is live (spot-vs-TWAP
-  deviation bound); withdrawals are never gated by it.
-- Performance fees apply only to `max(0, value - hold)` at the TWAP, are capped, and are
-  crystallized at withdrawal; a stale oracle yields zero fee.
-- Pause suppresses deposits and rebalances but never withdrawals.
-- `MINIMUM_LIQUIDITY` is locked on the first deposit to blunt share-inflation griefing.
-- Stateful invariants assert that holdings always cover redemptions, that the fee cap holds, and
-  that the envelope width is respected.
+#### Changed
+- Published the `2026-12-01` Unichain Sepolia redeploy from the hardened build, including the new
+  hook, registry, factory, vault implementation, migrator, tokens, vaults, and router in
+  [`contracts/deployments.json`](../contracts/deployments.json) and [`contracts/seed.json`](../contracts/seed.json).
+- Synced the frontend documentation, deployment data, seed data, and recorded read-only snapshot to
+  the redeployed addresses.
+- Regenerated the typed frontend ABIs from the current Foundry artifacts.
+- Rewrote the README around enforceable rules and linked the deployment, evidence, implementation,
+  and claim records from each section.
+- Added the full contract-test inventory to the README: 204 functions across 31 suites, the eight fuzz
+  tests, the ten stateful invariants, the 38 killed mutants, the invariant run counters, the seeded
+  tier table, and the protocol constants.
 
-### Fixed
-- Interval math no longer overflows (`lastTs + minInterval` rewritten as a subtraction).
-- `mulDiv` no longer divides by zero on a zero operand.
-- Hold-basket basis moves on share transfer, keeping per-holder P&L accounting correct.
-- The hook takes its owner as a constructor argument and binds its vault factory exactly once.
+#### Fixed
+- Deployment now skips CREATE2 salts whose mined address already has code, so a redeploy cannot
+  collide with an occupied hook address.
+- Docs sync keeps the README title when the page uses an HTML hero heading instead of a Markdown H1.
+- The deployment verifier now accepts the README's generated `## Deployed contracts` table and
+  3-column address rows.
+- The README deployment table, live-proof links, and verification instructions now match the current
+  broadcast.
+
+### 2026-12-01
+
+#### Added
+- **Global price-impact ceiling.** Deposits, the rebalance pre-check, the vault's own swap, and the
+  post-swap re-check all use the tighter of the strategy envelope and
+  `PROTOCOL_MAX_PRICE_IMPACT_BPS = 50`; a `10_000` bps envelope cannot widen the accepted deviation.
+- Seeded strategies now use `maxPriceImpactBps = 50` for all three tiers.
+- CI checks the generated deployment table and the threat-model rows against their sources.
+
+#### Changed
+- Aligned the evidence pages with the recorded deployment and the global ceiling.
+- Added regression tests and evidence for the tighter rebalance pre-check and post-swap check.
+
+### 2026-11-30
+
+#### Added
+- Redesigned the frontend homepage and added the theme system.
+
+### 2026-11-29
+
+#### Added
+- Curator setup and strategy controls.
+- Rebuilt vault creation, deposit, and withdrawal flows.
+- Protocol state, strategy activity, and public data views.
+- Frontend formatting parity coverage for the contract-facing surface.
+
+### 2026-11-28
+
+#### Added
+- Shared frontend UI and contract-data layer.
+- Typed ABIs generated from Foundry artifacts and an ABI-to-interface coverage map.
+- Frontend lint and unit-test tooling.
+- Rendered documentation presentation in the app.
+
+### 2026-11-26
+
+#### Fixed
+- Frontend simplification and route cleanup.
+- Revert data is now rendered as text instead of raw bytes.
+
+### 2026-11-25
+
+#### Added
+- Full frontend protocol interface: app shell and design tokens, typed ABIs for chain `1301`,
+  alpha-only curator list and strategy detail, corridor chart, deposit/withdraw drawer, positions and
+  migration panel, curator console, live simulation proof, evidence page, rendered docs, protocol
+  flow page, and judge path with snapshot fallback.
+- Frontend end-to-end checks and CI, including Playwright on Ubuntu 22.04 and contract builds before
+  frontend checks.
+- `VaultMigrator` deployment and wiring.
+
+#### Fixed
+- Stabilized the invariant suite with bounded handler actions, guaranteed setup actions, and
+  restricted fuzz targets.
+
+### 2026-11-24
+
+#### Added
+- Deployment verification phase for the broadcast stack.
+- Recorded the first Unichain Sepolia deployment and its transaction hashes.
+
+#### Fixed
+- Fork lifecycle tests now seed liquidity before external swaps, use a funded trader, and register
+  the strategy as the curator.
+
+### 2026-11-23
+
+#### Changed
+- Broadcast scripts require explicit signer flags instead of relying on ambient defaults.
+
+### 2026-11-22
+
+#### Added
+- **Daily NAV-loss budget.** Envelopes carry `maxDailyNavLossBps`; the vault tracks a continuously
+  refilling loss bucket and blocks rebalance costs that exceed the remaining daily capacity.
+- Regression mutants and recorded evidence for the budget capacity, refill, rounding, and validation
+  checks.
+- ADR-004 records the daily-loss-budget design and the trade-off when an envelope is tightened below
+  the already-spent bucket.
+
+#### Changed
+- Seeded budget tiers and evidence now report curator results in hundredths of a basis point.
+- Placebo samples default to thirty curators per cell while keeping the default run bounded.
+
+#### Fixed
+- The NAV-loss floor is capped so it cannot exceed the daily budget.
+- The oracle fee guard was retargeted to the current fee path.
+
+### 2026-11-21
+
+#### Added
+- Scoped claim matrix linking claims to code, tests, artifacts, commands, and limits.
+- `pokeAlpha()` so anyone can accrue alpha and rebase when the oracle is ready without changing
+  shares or payouts.
+- Bounded worst-case rebalance-loss tests and 24-hour loss-bound evidence.
+- Placebo rebalance-outcome measurement and a wider placebo sample.
+
+#### Changed
+- Documented the cost of the envelope and scoped curator authority.
+- Hardened the deployment verifier and switched the CREATE2 deployment script to raw proxy calldata.
+
+#### Fixed
+- Killed five guard mutation survivors and added call-site mutation coverage.
+- Avoided same-timestamp churn rebalances in tests.
+- Isolated vault guard tests.
+- Raised the test gas limit for the expanded evidence suite.
+
+### 2026-11-20
+
+#### Added
+- Scoped claims and check documentation.
+- Reproducible prior-art dataset search.
+- Rebalance alpha-cost measurement and evidence.
+- Worst-case envelope behavior tests.
+
+#### Fixed
+- Rebalance costs are now charged to alpha.
+- Evidence artifact writes are gated.
+- The deploy script uses the canonical CREATE2 proxy directly.
+
+### 2026-11-19
+
+#### Added
+- Evidence layer merge with mutation results.
+- Hookathon README sections.
+- README figure checks in CI.
+
+#### Changed
+- Prior-art comparison now cites code evidence instead of copying dataset prose.
+
+### 2026-11-18
+
+#### Added
+- Mutation-testing harness with isolated source copies and recorded killed mutants.
+- Guard notes from the review pass.
+- Measured operating numbers and invariant run logging.
+- Bounded invariant handler actions.
+- Oracle-independent withdrawal coverage.
+
+#### Fixed
+- Withdrawals no longer depend on a successful oracle consult.
+- Activity scripts seed liquidity before swapping and bound swaps to the seeded ranges.
+- Local setup and operating order were corrected.

@@ -22,11 +22,6 @@ each item is either an accepted design trade-off or work that is not yet done.
   against, so the vault's initial deposit and initial range-set bypass the oracle-readiness gate. Every
   later deposit and rebalance requires a ready oracle; the exemption is a one-way flag that
   never re-opens.
-- **Price-impact checks share one ceiling.** A curator can set `maxPriceImpactBps` up to `10_000` bps
-  in [`EnvelopeLib.sol`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/libraries/EnvelopeLib.sol), but deposits, the rebalance
-  pre-check, the vault's own swap, and the post-swap re-check all use the tighter of that value and
-  `PROTOCOL_MAX_PRICE_IMPACT_BPS = 50` in [`RudderVault.sol`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol). A
-  wide envelope cannot widen the deviation accepted on any path.
 - **Deposits are priced at the TWAP.** Spot can differ by about `1%` (`109` bps in the recorded guard
   case) before the deposit reverts; see [`evidence/deposit_guard.json`](https://github.com/Sendi0011/Rudder/raw/main/evidence/deposit_guard.json).
 - **The leaderboard is size-blind.** Alpha is a dimensionless return, so a single-LP vault can be used
@@ -68,9 +63,12 @@ each item is either an accepted design trade-off or work that is not yet done.
   interpolated between bracketing samples, so an extra checkpoint caused by that flow does not move
   the anchor. The first interval after launch is unscored: with one sample, the cutoff anchor is that
   sample itself.
-- **Deposits are capped by a protocol ceiling.** The spot-vs-TWAP deviation bound on deposits is the
-  tighter of the strategy envelope and `PROTOCOL_MAX_PRICE_IMPACT_BPS`, so a curator cannot disable the
-  guard by widening its own envelope.
+- **Every spot-vs-TWAP path shares the protocol ceiling.** Deposits, the rebalance pre-check, the
+  vault's own swap, and the post-swap re-check all use the tighter of the strategy envelope and
+  `PROTOCOL_MAX_PRICE_IMPACT_BPS = 50`, so a curator cannot widen the accepted deviation by writing a
+  larger `maxPriceImpactBps`.
+- **A redeploy cannot collide with an occupied hook.** The deploy script mines the permission bits
+  against the canonical CREATE2 proxy and skips any candidate address that already has code.
 - **A registry failure cannot block exits.** The vault reports alpha best-effort, so a revert in the
   registry never turns a withdrawal into a revert.
 - **Rebalance loss has a spendable daily allowance.** A leaky bucket in `RudderVault` caps the
