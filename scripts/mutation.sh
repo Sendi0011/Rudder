@@ -86,6 +86,9 @@ MUTATIONS=(
     registry_checkpoint_interval_boundary
     leaderboard_page_cap_value
     protocol_price_impact_cap
+    swap_protocol_price_impact_cap
+    rebalance_pre_protocol_price_impact_cap
+    rebalance_post_protocol_price_impact_cap
     registry_failure_exit_independence
     oracle_one_sample_per_timestamp
     poke_alpha_removes_accrue
@@ -124,6 +127,9 @@ TESTS=(
     test_AlphaHistoryBoundedByRingBuffer
     test_LeaderboardPageIsBounded
     test_DepositRejectedAboveProtocolCap
+    test_RebalanceStopsAtPriceLimitAndLeavesResidual
+    test_RebalanceRejectsDeviatedSpotAboveProtocolCap
+    test_RebalancePriceImpactCapsUseProtocolCeiling
     test_WithdrawWithRegistryRevertPaysProRata
     test_OneSamplePerBlock
     test_PokeAlphaAccruesWithoutFlow
@@ -259,12 +265,12 @@ patches = {
     ),
     "vault_price_impact_pre_call": (
         "contracts/src/RudderVault.sol",
-        """        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), env.maxPriceImpactBps);""",
+        """        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), preCap);""",
         """        revert("PRE_IMPACT");""",
     ),
     "vault_price_impact_post_call": (
         "contracts/src/RudderVault.sol",
-        """        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), env.maxPriceImpactBps);""",
+        """        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), postCap);""",
         """        revert("POST_IMPACT");""",
     ),
     "vault_nav_loss_call": (
@@ -295,6 +301,31 @@ patches = {
                 ? env.maxPriceImpactBps
                 : PROTOCOL_MAX_PRICE_IMPACT_BPS;""",
         """            uint32 cap = env.maxPriceImpactBps;""",
+    ),
+    "swap_protocol_price_impact_cap": (
+        "contracts/src/RudderVault.sol",
+        """        uint32 impactCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
+            ? env.maxPriceImpactBps
+            : PROTOCOL_MAX_PRICE_IMPACT_BPS;""",
+        """        uint32 impactCap = env.maxPriceImpactBps;""",
+    ),
+    "rebalance_pre_protocol_price_impact_cap": (
+        "contracts/src/RudderVault.sol",
+        """        uint32 preCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
+            ? env.maxPriceImpactBps
+            : PROTOCOL_MAX_PRICE_IMPACT_BPS;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), preCap);""",
+        """        uint32 preCap = env.maxPriceImpactBps;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), preCap);""",
+    ),
+    "rebalance_post_protocol_price_impact_cap": (
+        "contracts/src/RudderVault.sol",
+        """        uint32 postCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
+            ? env.maxPriceImpactBps
+            : PROTOCOL_MAX_PRICE_IMPACT_BPS;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), postCap);""",
+        """        uint32 postCap = env.maxPriceImpactBps;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), postCap);""",
     ),
     "registry_failure_exit_independence": (
         "contracts/src/RudderVault.sol",

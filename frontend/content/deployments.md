@@ -1,7 +1,7 @@
 # Deployments
 
-Live deployment on Unichain Sepolia (chain `1301`) was broadcast on `2026-11-24` from commit
-`aabf306`. Toolchain: `forge Version: 1.4.4-stable`, commit
+Live deployment on Unichain Sepolia (chain `1301`) was broadcast on `2026-12-01` from commit
+`a0b87c40b1e7d0934f8c5056801bdba29d901f15`. Toolchain: `forge Version: 1.4.4-stable`, commit
 `05794498bf47257b144e2e2789a1d5bf8566be0e`, built `2025-11-03T23:47:15.213010000Z`, profile
 `maxperf`. The README table is filled from `contracts/deployments.json` and `contracts/seed.json`.
 `broadcast/` holds the transaction receipts and is not committed.
@@ -11,9 +11,10 @@ proxy and calls that proxy directly. The hook address therefore matches the mine
 relying on Foundry's `new C{salt: ...}` sender. A local test etches the canonical proxy runtime and
 rejects a selector-encoded call; see `contracts/test/DeployScriptTest.t.sol`.
 
-The dry run predicted hook `0x19e5C142eF99698474E51E0CBcDFF768816c8880` (low 14 bits `0x880`) and
+The dry run predicted hook `0xCAF13Fd7043EEd52d8FB5C720197093914c88880` (low 14 bits `0x880`) and
 the script's `HookOwnerMismatch` guard confirmed `hook.owner() == OWNER`. The broadcast produced the
-same addresses.
+same address. The salt miner skips candidate salts whose address already has code, so the redeploy
+does not collide with the previous hook.
 
 Every `forge script` call passes `--private-key "$PRIVATE_KEY" --sender "$DEPLOYER_ADDRESS"`. If
 `DEPLOYER_ACCOUNT` is set, use `--account "$DEPLOYER_ACCOUNT" --sender "$DEPLOYER_ADDRESS"` instead.
@@ -26,77 +27,79 @@ with `WRITE_DEPLOYMENTS=1`. Run dry runs with `WRITE_DEPLOYMENTS=0`.
 
 | Contract | Address | Explorer |
 | --- | --- | --- |
-| RudderHook | `0x19e5C142eF99698474E51E0CBcDFF768816c8880` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x19e5c142ef99698474e51e0cbcdff768816c8880) |
-| StrategyRegistry | `0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x5c0638eaff9f0288a5fce0589739f90f8e81d2f3) |
-| RudderVault implementation | `0x8A4e537889725c4A90F652657a9911B07D85FCb1` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x8a4e537889725c4a90f652657a9911b07d85fcb1) |
-| VaultFactory | `0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xef7e8c81a7b5c23d70390b481f30524b9c98cc0b) |
-| VaultMigrator | `0xD8bd8901d773F877b99d9e062435fA86C9eb2b91` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xd8bd8901d773f877b99d9e062435fa86c9eb2b91) |
+| RudderHook | `0xCAF13Fd7043EEd52d8FB5C720197093914c88880` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xcaf13fd7043eed52d8fb5c720197093914c88880) |
+| StrategyRegistry | `0x4fE4950a62092D80CC6DCAd4dBF1Ce5Be69f6bBd` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x4fe4950a62092d80cc6dcad4dbf1ce5be69f6bbd) |
+| RudderVault implementation | `0xFEc3ed584670f96E6bf61A4aBB8cf3A31626d3c5` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xfec3ed584670f96e6bf61a4abb8cf3a31626d3c5) |
+| VaultFactory | `0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x69a341b91b9cb8ae1964c7a093ef919a7d7b93f6) |
+| VaultMigrator | `0x86e13f5Ed4F1d33492ae694C1b17E8F1b553C864` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x86e13f5ed4f1d33492ae694c1b17e8f1b553c864) |
 | PoolManager | `0x00B036B58a818B1BC34d502D3fE730Db729e62AC` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x00b036b58a818b1bc34d502d3fe730db729e62ac) |
-| Token0 | `0x1474d31bf469dEd9cae717CEDCF7F04e0F7aFc3b` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x1474d31bf469ded9cae717cedcf7f04e0f7afc3b) |
-| Token1 | `0x38cC31de13281F81e4b88aEC290FE28616c5c4e6` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x38cc31de13281f81e4b88aec290fe28616c5c4e6) |
-| Vault0 | `0x86fB893C2Dcb9EB5f16d8Fb641E827C610CA1f89` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x86fb893c2dcb9eb5f16d8fb641e827c610ca1f89) |
-| Vault1 | `0xBFe8aD7DBF787bac8b49B85A922A641B85c33576` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xbfe8ad7dbf787bac8b49b85a922a641b85c33576) |
-| Vault2 | `0xd9Ff3a77F9BD96D8De9E96ba977400cC2df63345` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xd9ff3a77f9bd96d8de9e96ba977400cc2df63345) |
-| Swap router | `0xD4E00ea959628888e2DD7a53D75f41F8708fbE52` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xd4e00ea959628888e2dd7a53d75f41f8708fbe52) |
+| Token0 | `0xB7f64648de5d9F9088b7fCb6F54d701cCbc67ebb` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xb7f64648de5d9f9088b7fcb6f54d701ccbc67ebb) |
+| Token1 | `0xfc06a9125CcF6c6ec8568E4FBEbBd3c4315Eb5cC` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xfc06a9125ccf6c6ec8568e4fbebbd3c4315eb5cc) |
+| Vault0 | `0xdF57eBEFF203e59DE8903e95dAc0AAED230500eA` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xdf57ebeff203e59de8903e95dac0aaed230500ea) |
+| Vault1 | `0x3C1E2FB276cd929f347F0cd740d65eb3fe1100CA` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x3c1e2fb276cd929f347f0cd740d65eb3fe1100ca) |
+| Vault2 | `0xc7171a28a8970F9C0d19DB42717Ae90e66115b1e` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0xc7171a28a8970f9c0d19db42717ae90e66115b1e) |
+| Swap router | `0x8D33696373b2F1D2a54284B7766AF3065460A94A` | [sepolia.uniscan.xyz](https://sepolia.uniscan.xyz/address/0x8d33696373b2f1d2a54284b7766af3065460a94a) |
 
 ## Transaction hashes
 
 From `broadcast/Deploy.s.sol/1301/run-latest.json` (not committed):
 
-- `0x2dfb7181481d32e04d2ad2483e586c461308b725fe4fe8c4145ec21aac296a8c` — StrategyRegistry
-- `0xb08e92b16f93a4667598bd348f95430a737a352a589dc3f0b87272ed0050a668` — RudderVault implementation
-- `0x74fcb22b2db7855657773836904c4d1792eac59698ffe70ec9e7f3133ef2db59` — hook via CREATE2 proxy
-- `0x2c9760e1427c3e7099a08cbfba6245961a318b6a5b730d00216825daf519d006` — VaultFactory
-- `0x66648e2b8021f89c0b3c77a1e780ff09e7d4f10f27e38f0297b730e2c0dac58e` — `hook.setVaultFactory`
-- `0xc8e822588bfd37eb0624365fb4d1d395f2359d8dabc040571280d4d4cb4adb2d` — `registry.setFactory`
+- `0x39db5ddf3f268a1466a031621b892ccd9904801832a835171b22393c908cc103` — StrategyRegistry
+- `0xffcbbfc789abef3296be4adb0cf565d54516b37bdff20e2bfe829ab96efda434` — RudderVault implementation
+- `0x6c81a0d8066e8b5d27fe202bdc98229d7a2ba429465f553504164317a24f3a31` — hook via CREATE2 proxy
+- `0x825d1c8b9d8d271c0b04e30807262a49777c7725c4ac11e1d2fe1f156d9693c7` — VaultFactory
+- `0x88f03c6fd01770302f295e80a1f252243de3c92fba42c71973041e12302d7677` — `hook.setVaultFactory`
+- `0xb9e594068f75c91563dffc137e183c63ac8f879abe8a7ce50ac16d15697faa4c` — `registry.setFactory`
 
-VaultMigrator was broadcast separately with `forge create` on `2026-11-25` from commit `5b32e45`:
+VaultMigrator was broadcast separately with `DeployMigrator.s.sol`:
 
-- `0xff07230c4624527237a193aaa7f8496f3a3fddbab734014e198f72e0c86933fb` — VaultMigrator deployment
+- `0x7fed6fc4c3d213bb61e86a6a51106c22db8a88f89a9e0e7b238a577838a8c666` — VaultMigrator deployment
 
 From `broadcast/Seed.s.sol/1301/run-latest.json` (not committed):
 
-- `0x6dbc494b47d2a22be1b0fe484bebd90bf66c8f4076051b28bb23d926994fccde` — token1 deployment
-- `0x73baa021aa5eac4b836dc60c4cad8824cf0b72550e5e58c8b63ccf0dbdc1a6ba` — token0 deployment
-- `0x2ff47d440fd67faedbe33d6bb7efe7597eb9240985e67900a9edc61cd0e90502` — token1 mint
-- `0x882c2ca7e3c5ea3bc67f44c14602c38ee151011d91462cf03d0b5c6b78b2510c` — token0 mint
-- `0x3564be142f4031ff13a898d7d0e79fde68f12a1261a582ba1e9b57753d9763f3` — swap router deployment
-- `0x77783b388003cb4ef074e6bda679c380b4611b3f8d6929fe910a641b39100c78` — token0 approval
-- `0xa3d1a5a253c7732f8e96982b11a23a597b8de88ebc78f7ee2ea20ce9222dc981` — token1 approval
-- `0x2ffe97d7b3641bd44165bbcc67cf484b0ba52236a94dc509b2a85db368de258d` — pool initialize
-- `0x3dd7ed6f5ac4370c732482a849ea030b135d604ff166592191e36cbaad4fdb89` — strategy 0 registration
-- `0x0e07e59750884f0cba55e25b91227ee0b0a6f9764d70cca1d534bdf53d679917` — vault0 creation
-- `0x20ac1e4ecf2dbfee3d74e934b06f7edf204091a2d3bf0f20c0a4211c1a583c79` — token0 approval for vault0
-- `0xb216526969fc551d39a1b29124c21603211be3b7e74f41467c834b9be6249a39` — token1 approval for vault0
-- `0x63e84d2d5572beb4bb09d928b4998ff7cebd1d30b704322d4d0ba30b4f6a772c` — vault0 rebalance
-- `0xa9feccafc21d02afa103b24188c16be82126697ec3cdc9266ceac6d3d5d216e8` — vault0 deposit
-- `0xe43b4ac499f7daf5ba087d40d9d8995b691730d9cf2c5eac0f7bdeb2396cea22` — strategy 1 registration
-- `0xfae96dfd848b9643bdc62f0c02c19e78189d6c5a6c19e127eba78c95c90591b2` — vault1 creation
-- `0x7ddb7b4ef4bf4e4c1ce930f109f9a203e3c36b999eeaa7bb2cdbef89bb742099` — token0 approval for vault1
-- `0xd3772524c4c5e28cf16f95c04c416d006ad721507adc587e523002c6204ce6a5` — token1 approval for vault1
-- `0x0f77bbcc172e8aaac59d16a2586c6bdb93132c34425ade3f486ed7ebc593f5ef` — vault1 rebalance
-- `0xd47bba26fec419c9239129ae0a4e00f570ee89a41d11a84d90c813909922bf60` — vault1 deposit
-- `0x3dabc247d20ec9250d36bbe01399c02a5048ab1f9cc0ff6c326c602940a38c8a` — strategy 2 registration
-- `0x5399ee82747f204668920d6524f8d330f55ccd6f3080aad5a868f503794977d5` — vault2 creation
-- `0x9b122e421805908709f5a9413b81cd951f30e2593783bf8ecba05fa73d3977ce` — token0 approval for vault2
-- `0x565324979b92f531db7ed1b9d74617d583df31a136d65d2fb1cf66547a3795b6` — token1 approval for vault2
-- `0xbf16a444653b043c35a15e895fa6618d553a2e7611ac8f8eec2af56709b4109d` — vault2 rebalance
-- `0x7c96f0632d5d7d108f6173217755752dc2d5c30dcd2a600f154f339b5421606b` — vault2 deposit
+- `0x6a87fb7e8b463d82d65e8b96f00fbae07d6bd200552d3deb7e479978de43c090` — token1 deployment
+- `0x7174e88a48c3b190e585b41e11474c13a672f127430d7bf729cfa96c0420b2a1` — token0 deployment
+- `0x596e3b200c33309b22b147cef402f5b890d9cda55d2b60035d94cb946c2f04aa` — token1 mint
+- `0xacd3abbcb89c19b8b7ba8bb65254c670fbc5bc38bf9fd680a475ae64e154bb29` — token0 mint
+- `0xea52ee9983d41a007e53febf8be4fec06e3ca52b50a03f0e54762cb7d1ba9cd5` — swap router deployment
+- `0x5daf1e06ba60e862544592c25af459e4cb809c364dfab76a00e711987b51bd59` — token0 approval
+- `0xdf506b5917c53ef61a4ce0a80b10d962fda492b340552b0968b5b757abdd16e1` — token1 approval
+- `0x3625c72aac4507bc9fd2421eef725e05344f5a31958104bdc6d8496ec6c77e1a` — pool initialize
+- `0x9cae467f7c4311856a075d2440d5991e400146ab6bc877bfbf0d36d4b7b0b838` — strategy 0 registration
+- `0x25c4839ae9c98129373e03b19ad4477074cb2a4128c54539bb2d26703b77d930` — vault0 creation
+- `0x6c59c3a3ba0a68e6294cbb79ccee06db72e319687bc9775c2cc6825f5e4ff89b` — token0 approval for vault0
+- `0xd7ade40f6738551956bbb1602235deacbd437991703270b987348af94ba87a93` — token1 approval for vault0
+- `0x93cf9ce3b809c6c9ddafbca62ffed8fc30184e2ebbe496e62add7c39c691f0d8` — vault0 rebalance
+- `0x26bb68c677a894b93f513a7b0350a3dd2b28a23aff7b040f6954390120d8ab04` — vault0 deposit
+- `0xebf3fab161204cd7f7beb31544aa3bfbb7e8ee9edf1ae20279797d18bb1f74b9` — strategy 1 registration
+- `0x81ed8b146c377afd37f7f6fe2abb6632ada9116dbdba0cc582e6fd4c8c0db237` — vault1 creation
+- `0xfeb5da6b9fcea754fc59665dbb9b60b19a762351e3208c9e15af52b45d3e389b` — token0 approval for vault1
+- `0x8304f6f2f5aa3d50326cb83381a72e16f3d1d89f68ad73356dc7e6e3adea0472` — token1 approval for vault1
+- `0xb534517a67f884e768ec109a6ef18d599b64bbfec030ba109da08ada89cf2bdb` — vault1 rebalance
+- `0x3f689bc95abaf472bfea5b58d238582fc63fca598223b7956c54357f316e995b` — vault1 deposit
+- `0xaa88655eb92da5b1d0c9fb0b1acb4a8baba9784d2ce064b24a95bf4aeebb3e9e` — strategy 2 registration
+- `0x33eccb8b3e3a4a6588d2fc143d118216e23c58ec84b571741d0286b035380318` — vault2 creation
+- `0x87e5559c23017d6b3e4fb0899a23e10f1db0b7441e177e6b23e8abb91ff8081e` — token0 approval for vault2
+- `0xa6167360059bd58d4d2c48886fd5e0b69680168bc4fe2353d4eafe9a63821e4e` — token1 approval for vault2
+- `0xc1be478437bcbf67423a5e6c6eecb97eb2782e64abff7990acf2fbd37d9ac22f` — vault2 rebalance
+- `0x976632f35d6482a272bc334468e2b8ac6622cef0976ef751adaf1c814bb0d62c` — vault2 deposit
 
 ## Checks before broadcast
 
-- Deploy dry run: hook `0x19e5C142eF99698474E51E0CBcDFF768816c8880`, low 14 bits `0x880`, owner
+- Deploy dry run: hook `0xCAF13Fd7043EEd52d8FB5C720197093914c88880`, low 14 bits `0x880`, owner
   matched `OWNER`, `contracts/deployments.json` left empty by `WRITE_DEPLOYMENTS=0`.
 - Seed dry run: three vaults and router predicted; broadcast produced the same addresses.
 - Seed state: `contracts/seed.json` exists, pool tick `0` equals `START_TICK`, and all three vaults
-  hold liquidity: vault0 `3383749980973837142785`, vault1 `1717249943619917122385`, vault2
-  `884374709427154703939`.
-- Fork lifecycle test at commit `aabf306`: `[PASS] test_Fork_DepositSwapRebalanceWithdraw()`,
+  report `totalAssetsValue()` of `200000000000000000000`.
+- `Seed.s.sol` sets `maxPriceImpactBps` to `50` for all three tiers; `verify-deployment.sh --phase full`
+  checks each seeded strategy.
+- Fork lifecycle test at commit `a0b87c4`: `[PASS] test_Fork_DepositSwapRebalanceWithdraw()`,
   `1 passed; 0 failed; 0 skipped`.
 
 ## Activity
 
-Six `Activity.s.sol` broadcasts with `ACTIVITY_RUN=0..5`, `--slow`, and 60 seconds between runs:
+Six manual `Activity.s.sol` broadcasts with `ACTIVITY_RUN=0..5`, `--slow`, and 60 seconds between
+runs:
 
 | Run | Pool tick | Narrowest vault range |
 | --- | --- | --- |
@@ -107,28 +110,32 @@ Six `Activity.s.sol` broadcasts with `ACTIVITY_RUN=0..5`, `--slow`, and 60 secon
 | 4 | -1 | [-600, 600] |
 | 5 | 0 | [-600, 600] |
 
-Run 5 was killed by a tool timeout before any transaction was sent (broadcast hash was `null` and
-the on-chain nonce was unchanged); a single rerun completed and produced the row above.
+Runs 1, 2, and 3 hit intermittent provider fork-init errors before any transaction was sent. Each
+was retried and completed; no failed attempt consumed a nonce.
 
-`hook.isOracleReady(poolKey)` returned `true`. Background loop started with:
+The manual activity run 5 broadcast contains these transaction receipts:
+
+- `0xea3d9bb4756165f9c4db467f6a1d11e251001f0e3feba48d086694bdf673ce66` — token0 approval
+- `0x6e2144b9dc93699a8e938eb2ba425e06bc0c67d80b636aa01e825ea1e81c4b0f` — token1 approval
+- `0xbd89da2e5fcb33a152363140902cd72fc13f7b4984ebe5e4678ca4e54bb63086` — swap toward the starting tick
+
+`hook.isOracleReady(poolKey)` returned `true`.
+
+The background loop command is:
 
 ```sh
 nohup scripts/activity.sh > activity.log 2>&1 &
 ```
 
-PID `38522` (also in the run directory). Stop it with `kill 38522`. `activity.log` is not committed.
+`activity.log` is not committed. The loop uses `SLEEP_SECONDS` (default `60`) and continues the
+`ACTIVITY_RUN` counter from the environment.
 
 ## Explorer verification
 
-`forge verify-contract` responses were `OK` on Unichain Sepolia:
-
-| Contract | GUID | Explorer |
-| --- | --- | --- |
-| StrategyRegistry | `yds6jqluz4hbyqjnulvadxkp2ugg4ban9i772i3pdmgbsw6gjs` | [link](https://sepolia.uniscan.xyz/address/0x5c0638eaff9f0288a5fce0589739f90f8e81d2f3) |
-| RudderVault implementation | `fsvc6bt35fjvqpwjtfjdkcj8mggjx5pqxbmhsxcxezemfiwi7y` | [link](https://sepolia.uniscan.xyz/address/0x8a4e537889725c4a90f652657a9911b07d85fcb1) |
-| VaultFactory | `uqy7x49pqpj9xzrjye3mtv3dqmywuekydybysrehzu7pc5tfvk` | [link](https://sepolia.uniscan.xyz/address/0xef7e8c81a7b5c23d70390b481f30524b9c98cc0b) |
-| RudderHook | `jifk6ymjibvdubwmxzpitzaldypf2jut19ucjhtdlyiummawtr` | [link](https://sepolia.uniscan.xyz/address/0x19e5c142ef99698474e51e0cbcdff768816c8880) |
-| VaultMigrator | `hiphgxqcutlkb7wzhzu5y2tt34k5mvtw83jtjvptrd3dccbbtv` | [link](https://sepolia.uniscan.xyz/address/0xd8bd8901d773f877b99d9e062435fa86c9eb2b91) |
+`forge verify-contract` verified `StrategyRegistry` and the `RudderVault` implementation through the
+Unichain Sepolia Blockscout API. Verification attempts for `RudderHook`, `VaultFactory`, and
+`VaultMigrator` hit the public Blockscout rate limit; the runtime code and code-hash checks below
+still pass for all five deployed contracts.
 
 ## Verification log
 
@@ -140,42 +147,21 @@ bash scripts/verify-deployment.sh --phase deploy
 bash scripts/verify-deployment.sh --phase full
 ```
 
-Recorded output:
+Recorded output from the final full run:
 
 ```text
-$ bash scripts/verify-deployment.sh --phase deploy
-| Check | Result | Detail |
-| --- | --- | --- |
-| runtime code: RudderHook | PASS | 7987 bytes |
-| runtime code: StrategyRegistry | PASS | 7004 bytes |
-| runtime code: RudderVault implementation | PASS | 18077 bytes |
-| runtime code: VaultFactory | PASS | 2568 bytes |
-| runtime code: VaultMigrator | PASS | 1549 bytes |
-| runtime code: PoolManager | PASS | 24009 bytes |
-| code hash: RudderHook | PASS | 5 immutable spans zeroed |
-| code hash: StrategyRegistry | PASS | 0 immutable spans zeroed |
-| code hash: RudderVault implementation | PASS | 0 immutable spans zeroed |
-| code hash: VaultFactory | PASS | 8 immutable spans zeroed |
-| code hash: VaultMigrator | PASS | 0 immutable spans zeroed |
-| hook owner | PASS | 0xf55ad1AcDd9fE5b307F330ccD4D685A3040fb526 |
-| factory hook | PASS | 0x19e5C142eF99698474E51E0CBcDFF768816c8880 |
-| hook factory | PASS | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
-| hook pool manager | PASS | 0x00B036B58a818B1BC34d502D3fE730Db729e62AC |
-| registry factory | PASS | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
-DEPLOY_OK: artifact, code and bindings
-
 $ bash scripts/verify-deployment.sh --phase full
 | Check | Result | Detail |
 | --- | --- | --- |
-| README address: RudderHook | PASS | 0x19e5C142eF99698474E51E0CBcDFF768816c8880 |
-| README address: StrategyRegistry | PASS | 0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3 |
-| README address: RudderVault implementation | PASS | 0x8A4e537889725c4A90F652657a9911B07D85FCb1 |
-| README address: VaultFactory | PASS | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
-| README address: VaultMigrator | PASS | 0xD8bd8901d773F877b99d9e062435fA86C9eb2b91 |
+| README address: RudderHook | PASS | 0xCAF13Fd7043EEd52d8FB5C720197093914c88880 |
+| README address: StrategyRegistry | PASS | 0x4fE4950a62092D80CC6DCAd4dBF1Ce5Be69f6bBd |
+| README address: RudderVault implementation | PASS | 0xFEc3ed584670f96E6bf61A4aBB8cf3A31626d3c5 |
+| README address: VaultFactory | PASS | 0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6 |
+| README address: VaultMigrator | PASS | 0x86e13f5Ed4F1d33492ae694C1b17E8F1b553C864 |
 | README address: PoolManager | PASS | 0x00B036B58a818B1BC34d502D3fE730Db729e62AC |
 | runtime code: RudderHook | PASS | 7987 bytes |
 | runtime code: StrategyRegistry | PASS | 7004 bytes |
-| runtime code: RudderVault implementation | PASS | 18077 bytes |
+| runtime code: RudderVault implementation | PASS | 18093 bytes |
 | runtime code: VaultFactory | PASS | 2568 bytes |
 | runtime code: VaultMigrator | PASS | 1549 bytes |
 | runtime code: PoolManager | PASS | 24009 bytes |
@@ -185,17 +171,22 @@ $ bash scripts/verify-deployment.sh --phase full
 | code hash: VaultFactory | PASS | 8 immutable spans zeroed |
 | code hash: VaultMigrator | PASS | 0 immutable spans zeroed |
 | hook owner | PASS | 0xf55ad1AcDd9fE5b307F330ccD4D685A3040fb526 |
-| factory hook | PASS | 0x19e5C142eF99698474E51E0CBcDFF768816c8880 |
-| hook factory | PASS | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
+| factory hook | PASS | 0xCAF13Fd7043EEd52d8FB5C720197093914c88880 |
+| hook factory | PASS | 0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6 |
 | hook pool manager | PASS | 0x00B036B58a818B1BC34d502D3fE730Db729e62AC |
-| registry factory | PASS | 0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b |
+| registry factory | PASS | 0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6 |
+| vault price impact cap | PASS | 50 |
+| strategy 0 price impact cap | PASS | 50 |
+| strategy 1 price impact cap | PASS | 50 |
+| strategy 2 price impact cap | PASS | 50 |
 | oracle ready after activity | PASS | true |
 DEPLOYMENTS_OK: 6 addresses
 ```
 
 The check prints a pass/fail table and exits non-zero on any failure. It compares the README with the
 artifact and, when addresses are present, checks runtime code hashes, hook/registry bindings,
-`hook.owner()` against `OWNER`, and `hook.isOracleReady(poolKey)` after activity through
+`hook.owner()` against `OWNER`, the `50` bps protocol price-impact cap, the seeded `maxPriceImpactBps`
+values in full phase, and `hook.isOracleReady(poolKey)` after activity through
 `UNICHAIN_SEPOLIA_RPC_URL`. Immutable slots are zeroed in both the compiled artifact and the on-chain
 runtime before hashing, so constructor-bound addresses are ignored. It does not send a transaction.
 

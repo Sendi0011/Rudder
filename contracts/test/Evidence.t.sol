@@ -214,6 +214,11 @@ contract EvidenceTest is RudderIntegrationBase {
         vm.serializeInt(obj, "maxNavLossBps", env.maxNavLossBps);
         vm.serializeUint(obj, "minRebalanceInterval", env.minRebalanceInterval);
         vm.serializeUint(obj, "maxPriceImpactBps", env.maxPriceImpactBps);
+        uint32 protocolCap = vault.PROTOCOL_MAX_PRICE_IMPACT_BPS();
+        vm.serializeUint(obj, "protocolPriceImpactCapBps", protocolCap);
+        vm.serializeUint(
+            obj, "effectivePriceImpactCapBps", env.maxPriceImpactBps < protocolCap ? env.maxPriceImpactBps : protocolCap
+        );
         string memory json = vm.serializeUint(obj, "liquidity", vault.positionLiquidity());
         _writeEvidence(json, "evidence/rebalance_bounds.json");
 

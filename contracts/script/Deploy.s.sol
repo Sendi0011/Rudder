@@ -98,7 +98,7 @@ contract Deploy is Script {
 
     /// @dev Mines a CREATE2 salt against `CREATE2_DEPLOYER` for the given permission flags. Runtime
     ///      mining keeps the salt in lock-step with the actual deployer (never a stale literal).
-    function _mineHook(uint160 flags, bytes memory code) internal pure returns (address, bytes32) {
+    function _mineHook(uint160 flags, bytes memory code) internal view returns (address, bytes32) {
         bytes32 codeHash = keccak256(code);
         flags = flags & Hooks.ALL_HOOK_MASK;
 
@@ -106,7 +106,7 @@ contract Deploy is Script {
             address candidate = address(
                 uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), CREATE2_DEPLOYER, bytes32(salt), codeHash))))
             );
-            if (uint160(candidate) & Hooks.ALL_HOOK_MASK == flags) {
+            if (uint160(candidate) & Hooks.ALL_HOOK_MASK == flags && candidate.code.length == 0) {
                 return (candidate, bytes32(salt));
             }
         }

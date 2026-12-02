@@ -30,6 +30,7 @@ README="$ROOT/README.md"
 python3 - "$ARTIFACT" "$README" "$ROOT" "$PHASE" <<'PY'
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -156,6 +157,26 @@ def as_bool(value):
     return False
 
 
+def as_uint(value):
+    text = value.strip()
+    try:
+        return int(text, 0)
+    except ValueError:
+        return None
+
+
+def parse_ints(value):
+    values = []
+    for token in re.split(r"[\s,]+", value.strip()):
+        if not token:
+            continue
+        try:
+            values.append(int(token, 0))
+        except ValueError:
+            pass
+    return values
+
+
 try:
     data = json.loads(artifact.read_text(encoding="utf-8"))
 except (OSError, ValueError) as exc:
@@ -164,14 +185,23 @@ except (OSError, ValueError) as exc:
 
 table = {}
 lines = readme.read_text(encoding="utf-8").splitlines()
-start = next((i for i, line in enumerate(lines) if line.strip() == "## Deployed addresses"), None)
+start = next(
+    (
+        i
+        for i, line in enumerate(lines)
+        if line.strip() in ("## Deployed addresses", "## Deployed contracts")
+    ),
+    None,
+)
 if start is not None:
     for line in lines[start + 1 :]:
         if line.startswith("## "):
             break
         parts = [part.strip() for part in line.strip().strip("|").split("|")]
-        if len(parts) == 2 and parts[0] in keys and parts[1]:
-            table[parts[0]] = parts[1]
+        if len(parts) >= 2 and parts[0] in keys:
+            address = parts[1].strip("`")
+            if address:
+                table[parts[0]] = address
 
 if not any(data.get(key) for key in keys.values()):
     add("deployment artifact", not table, "DEPLOYMENTS_NONE" if not table else "README lists addresses")
@@ -227,6 +257,27 @@ for label, address, signature, expected in (
 ):
     ok, value, err = call(address, signature)
     add(label, ok and same_addr(value, expected), err or value)
+
+expected_price_impact_cap = 50
+ok, value, err = call(data["vaultImplementation"], "PROTOCOL_MAX_PRICE_IMPACT_BPS()(uint32)")
+cap = as_uint(value or "")
+add(
+    "vault price impact cap",
+    ok and cap == expected_price_impact_cap,
+    err or (str(cap) if cap is not None else value or "missing"),
+)
+
+if phase == "full":
+    envelope_signature = "getEnvelope(uint256) returns (int24,int24,int24,uint32,uint32,int24,uint32)"
+    for strategy_id in range(3):
+        ok, value, err = call(registry, envelope_signature, str(strategy_id))
+        words = parse_ints(value or "")
+        cap = words[4] if len(words) > 4 else None
+        add(
+            f"strategy {strategy_id} price impact cap",
+            ok and cap == expected_price_impact_cap,
+            err or (str(cap) if cap is not None else value or "missing"),
+        )
 
 if phase == "full":
     seed_path = root / "contracts" / "seed.json"

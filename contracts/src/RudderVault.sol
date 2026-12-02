@@ -121,7 +121,7 @@ contract RudderVault is Initializable, ERC20, ReentrancyGuard, IUnlockCallback {
 
     uint256 public constant MINIMUM_LIQUIDITY = 1000;
     uint256 public constant PROTOCOL_MAX_FEE_BPS = 2000;
-    /// @notice Protocol-wide ceiling on the spot-vs-TWAP deviation a deposit may be priced at, applied
+    /// @notice Protocol-wide ceiling on spot-vs-TWAP deviation for deposits and rebalances, applied
     ///         on top of the strategy envelope. A curator cannot loosen it by widening the envelope.
     ///         Measured in sqrt-price basis points (about double in price terms).
     uint32 public constant PROTOCOL_MAX_PRICE_IMPACT_BPS = 50;
@@ -393,7 +393,10 @@ contract RudderVault is Initializable, ERC20, ReentrancyGuard, IUnlockCallback {
             EnvelopeLib.validateCenterShift(newCenter - oldCenter, env.maxCenterShift);
         }
 
-        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), env.maxPriceImpactBps);
+        uint32 preCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
+            ? env.maxPriceImpactBps
+            : PROTOCOL_MAX_PRICE_IMPACT_BPS;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(spot, twap), preCap);
 
         if (positionLiquidity > 0) _collect();
         uint256 preNav = _totalAssetsValue();
@@ -413,8 +416,8 @@ contract RudderVault is Initializable, ERC20, ReentrancyGuard, IUnlockCallback {
         uint160 sqrtP = _spotSqrtPrice();
         int24 curTick = TickMath.getTickAtSqrtPrice(sqrtP);
         // Our own swap must not push the pool past the band deposits accept, so bound it by the
-        // tighter of the envelope and the protocol ceiling. The post-swap check below still enforces
-        // the envelope itself.
+        // tighter of the envelope and the protocol ceiling. The post-swap check below enforces the
+        // same cap after the swap.
         uint32 impactCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
             ? env.maxPriceImpactBps
             : PROTOCOL_MAX_PRICE_IMPACT_BPS;
@@ -444,8 +447,11 @@ contract RudderVault is Initializable, ERC20, ReentrancyGuard, IUnlockCallback {
             }
         }
 
-        // Any residual deviation after our own swap must still be within the envelope.
-        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), env.maxPriceImpactBps);
+        // Any residual deviation after our own swap must still be within the tighter cap.
+        uint32 postCap = env.maxPriceImpactBps < PROTOCOL_MAX_PRICE_IMPACT_BPS
+            ? env.maxPriceImpactBps
+            : PROTOCOL_MAX_PRICE_IMPACT_BPS;
+        EnvelopeLib.validatePriceImpact(_priceImpactBps(_spotSqrtPrice(), twap), postCap);
 
         _addLiquidityFromIdle(_spotSqrtPrice());
 

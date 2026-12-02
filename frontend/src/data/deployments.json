@@ -1,21 +1,21 @@
 {
   "chainId": 1301,
   "poolManager": "0x00B036B58a818B1BC34d502D3fE730Db729e62AC",
-  "rudderHook": "0x19e5C142eF99698474E51E0CBcDFF768816c8880",
-  "strategyRegistry": "0x5C0638eaff9F0288a5FCe0589739f90f8E81D2f3",
-  "vaultFactory": "0xef7e8C81a7B5c23D70390B481f30524b9C98cC0b",
-  "vaultImplementation": "0x8A4e537889725c4A90F652657a9911B07D85FCb1",
-  "vaultMigrator": "0xD8bd8901d773F877b99d9e062435fA86C9eb2b91",
-  "deployedCommit": "5b32e45",
+  "rudderHook": "0xCAF13Fd7043EEd52d8FB5C720197093914c88880",
+  "strategyRegistry": "0x4fE4950a62092D80CC6DCAd4dBF1Ce5Be69f6bBd",
+  "vaultFactory": "0x69A341b91B9cb8Ae1964C7A093eF919a7D7B93F6",
+  "vaultImplementation": "0xFEc3ed584670f96E6bf61A4aBB8cf3A31626d3c5",
+  "vaultMigrator": "0x86e13f5Ed4F1d33492ae694C1b17E8F1b553C864",
+  "deployedCommit": "a0b87c40b1e7d0934f8c5056801bdba29d901f15",
   "blocks": {
-    "strategyRegistry": 68669835,
-    "vaultImplementation": 68669839,
-    "rudderHook": 68669845,
-    "vaultFactory": 68669848,
-    "hookSetVaultFactory": 68669851,
-    "registrySetFactory": 68669854,
-    "vaultMigrator": null,
-    "seedStart": 68670281,
-    "activityStart": 68670723
+    "strategyRegistry": 69300828,
+    "vaultImplementation": 69300832,
+    "rudderHook": 69300836,
+    "vaultFactory": 69300839,
+    "hookSetVaultFactory": 69300842,
+    "registrySetFactory": 69300844,
+    "vaultMigrator": 69301043,
+    "seedStart": 69301422,
+    "activityStart": 69301919
   }
 }

@@ -1,46 +1,80 @@
 # Threat Model: Rudder
 
-Bounded-delegation hook plus vaults for curated liquidity on Uniswap v4.
+Bounded-delegation hook plus vaults for curated liquidity on Uniswap v4. Every row below names a
+local regression test and a mutation recorded in [`evidence/mutation.md`](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md).
+A row proves the listed mutant is killed in the local suite; it does not claim an audit.
 
 ## Assets
+
 - LP principal and accrued fees held by each curator vault.
-- Curator's ability to steer ranges (not custody).
-- Integrity of the TWAP used for NAV, fee accrual and envelope checks.
-- Integrity of the alpha-vs-hold ranking (must not be gameable).
+- Curator's ability to steer ranges, not custody.
+- Integrity of the TWAP used for NAV, fee accrual, and envelope checks.
+- Integrity of the alpha-versus-hold ranking.
 
 ## Trust boundaries
-- `RudderHook` (gating + TWAP oracle) is trusted by vaults.
-- `StrategyRegistry` is the source of truth for envelopes and curator identity.
-- `PoolManager` is external and trusted for swap/liquidity execution.
-- Curator is untrusted-by-default: bounded by `Envelope`, never holds withdrawal rights.
 
-## Threats and mitigations
-| # | Threat | Vector | Mitigation | Status |
-|---|--------|--------|------------|--------|
-| 1 | Curator acts outside mandate | Out-of-bounds rebalance | `rebalance()` validates every bound via `EnvelopeLib`; out-of-bounds reverts with a specific error | Implemented |
-| 2 | Curator drains LP funds | Withdraw/transfer | Curator has no withdraw rights; vault custody only | Implemented |
-| 3 | Curator loosens envelope to rug LPs | Loosen bounds then act | Tightening instant; loosening timelocked (24h) so LPs can exit first | Implemented |
-| 4 | Oracle manipulation via thin liquidity | Manipulated spot read as NAV | Prices sampled in `beforeSwap` (pre-swap) into a ring buffer, one sample per timestamp; TWAP via `consult()` feeds all NAV/fee/impact values; deposit deviation bound vs TWAP | Implemented |
-| 5 | Stale/absent oracle blocks withdrawals | Bad oracle state | Withdrawals never revert on oracle; fee is zero if oracle not ready. Deposits/rebalances revert (first deposit/range-set bootstrap exempt) | Implemented + tested |
-| 6 | First-depositor share inflation / donation attack | Donate to inflate share price | `MINIMUM_LIQUIDITY` (1000) locked on first deposit, so donations are absorbed by locked shares; test shows the attack is unprofitable | Implemented + tested |
-| 7 | Fee overcharge | Curator sets excessive fee | Fee only on `max(0, value - hold)`; capped by `PROTOCOL_MAX_FEE_BPS`; crystallized at withdrawal | Implemented + fuzz |
-| 8 | Fake alpha / self-reported performance | Curator reports returns | Alpha computed on-chain vs hold benchmark; AUM/volume never feed ranking | Implemented |
-| 9 | Reentrancy | Malicious token/hook callback | `ReentrancyGuard` on state-changing external fns; custom errors; `unlockCallback` is PoolManager-only | Implemented + tested |
-| 10 | Rounding drains vault | Repeated tiny withdrawals | All rounding down favors vault/remaining LPs | Implemented + fuzz |
-| 11 | Pause used to trap LPs | Admin pauses withdrawals | Pause blocks deposits/rebalances only, never withdrawals | Implemented |
-| 12 | Integer overflow in interval math | `lastTs + minInterval` overflows uint48 | Rewritten as a subtraction; caught by fuzz | Fixed |
-| 13 | Zero-operand division | `mulDiv` divides by zero when `a==0` | Explicit zero short-circuit; caught by fuzz | Fixed |
-| 14 | Malicious/unknown hook on a vault | Curator points a vault at an arbitrary hook | `VaultFactory` pins a single hook (bound once) and rejects any other; vault rejects uninitialized pools | Implemented + tested |
-| 15 | Curator grinds NAV with legal rebalances | Repeated single-step losses | Per-vault leaky bucket caps cumulative charged loss, refills continuously and reverts over-capacity rebalances; exits never read the bucket | Implemented |
+- [`RudderHook`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol) gates liquidity changes and serves the TWAP.
+- [`StrategyRegistry`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol) stores envelopes and curator identity.
+- `PoolManager` is external and trusted for swap and liquidity execution.
+- Curator is untrusted by default: bounded by `Envelope`, never holds withdrawal rights.
+- Owner can set factory bindings once and pause adds; pause never blocks withdrawals.
+
+## Attack and defense
+| Attack | Defense | Proving test | Mutant |
+| --- | --- | --- | --- |
+| Rebalance sets a range wider than the envelope | Vault range-width check reverts before the pool call ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RevertOnRangeWidth` | `vault_range_width_call` |
+| Rebalance asks the hook for a misaligned range | Hook checks tick spacing against the pool ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol)) | `test_HookRejectsMisalignedRangeFromBuggyVault` | `tick_spacing` |
+| Curator moves the range centre beyond the envelope | Vault centre-shift check reverts ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RevertOnCenterShift` | `vault_center_shift_call` |
+| Curator rebalances before the published interval | Vault interval check reverts ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RevertOnInterval` | `vault_interval_call` |
+| Rebalance ignores the pre-swap price-impact limit | Vault pre-swap check reverts ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RevertOnPriceImpact` | `vault_price_impact_pre_call` |
+| Swap crosses the post-swap price limit | Vault stops at the limit and leaves residual ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RebalanceStopsAtPriceLimitAndLeavesResidual` | `vault_price_impact_post_call` |
+| Rebalance charges NAV loss beyond the envelope | Vault NAV-loss check reverts ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RevertOnNavLoss` | `vault_nav_loss_call` |
+| Rebalance centres the range too far from the TWAP | Vault TWAP-distance check reverts ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RebalanceRejectedWhenCenterTooFarFromTwap` | `vault_twap_distance_call` |
+| Foreign address calls hook liquidity callbacks | Hook gate accepts factory-created vaults only ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol)) | `test_NonFactoryAddressRejectedByHookGate` | `is_vault_gate` |
+| Deposit uses manipulated spot against TWAP | Vault applies the capped deviation guard ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol), [evidence](https://github.com/Sendi0011/Rudder/raw/main/evidence/deposit_guard.json)) | `test_DepositRejectedWhenSpotDeviatesFromTwap` | `deposit_deviation_guard` |
+| Curator removes the protocol spot-deviation cap | Vault applies the protocol cap ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_DepositRejectedAboveProtocolCap` | `protocol_price_impact_cap` |
+| Curator widens the rebalance swap cap beyond the protocol ceiling | Swap limit uses the tighter cap ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RebalanceStopsAtPriceLimitAndLeavesResidual` | `swap_protocol_price_impact_cap` |
+| Curator widens the pre-rebalance cap beyond the protocol ceiling | Pre-swap check uses the tighter cap ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RebalanceRejectsDeviatedSpotAboveProtocolCap` | `rebalance_pre_protocol_price_impact_cap` |
+| Curator widens the post-rebalance cap beyond the protocol ceiling | Source-level cap check keeps the post-swap re-check on the tighter cap ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_RebalancePriceImpactCapsUseProtocolCeiling` | `rebalance_post_protocol_price_impact_cap` |
+| Bad oracle state blocks an LP exit | Withdrawal pays pro rata without fewer than two samples ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_WithdrawWithFewerThanTwoSamplesPaysProRata` | `withdraw_oracle_gate` |
+| Stale oracle charges a curator fee | Fee is zero when the oracle is not ready ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_WithdrawZeroFeeWhenOracleStale` | `fee_when_oracle_not_ready` |
+| Curator loosens an envelope field without a check | Tightening rejects any looser field ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)) | `test_TightenRevertsWhenAnyFieldLooser` | `tighten_envelope` |
+| Alpha checkpoint moves funds | `pokeAlpha()` accrues without a token flow ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_PokeAlphaAccruesWithoutFlow` | `poke_alpha_removes_accrue` |
+| Rebalance bypasses the daily loss bucket | Vault refuses a charged rebalance above capacity ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_ExhaustedBucketBlocksWithSpecificError` | `bucket_check_removed` |
+| Leaderboard read grows without bound | Registry caps the page size ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)) | `test_LeaderboardPageIsBounded` | `leaderboard_page_cap_value` |
+| Checkpoint history grows without bound | Registry writes into a fixed ring ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)) | `test_AlphaHistoryBoundedByRingBuffer` | `registry_checkpoint_interval_boundary` |
+| Registry failure blocks an LP exit | Withdrawal reports alpha best-effort and pays pro rata ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_WithdrawWithRegistryRevertPaysProRata` | `registry_failure_exit_independence` |
+| Swapper records multiple TWAP samples in one timestamp | Hook keeps one sample per timestamp ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol)) | `test_OneSamplePerBlock` | `oracle_one_sample_per_timestamp` |
+| Transfer moves a depositor's hold basket with the shares | Cost basis transfers with shares ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_TransferMovesCostBasis` | `hold_basket_on_transfer` |
+| Loosen queue skips daily-budget validation | Queue validates the proposed budget ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)) | `test_QueuedLoosenRejectsInvalidDailyBudget` | `registry_budget_validation_skipped` |
+| Tightening treats a smaller daily budget as looser | Comparator reads smaller budget as tighter ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)) | `test_IsTighterTreatsSmallerBudgetAsTighter` | `is_tighter_ignores_budget` |
+| Daily bucket refills too quickly | Refill uses the daily rate and rounds cost up ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)) | `test_BucketRefillsAtDailyRateAndRoundsUpCost` | `bucket_refill_doubled` |
+
+## How this maps to the judging criteria
+
+| Criterion | Where to look | Limit of the evidence |
+| --- | --- | --- |
+| Problem and solution | [README problem framing](/docs/index/), [three-way comparison](/docs/index/#compare-the-choices), [demo script](/docs/demo/) | Written comparison, not user research |
+| Technical execution | [Attack and defense](#attack-and-defense), [`evidence/mutation.md`](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md), [`docs/CLAIMS.md`](/docs/claims/) | Local mutants and tests, not an audit |
+| v4 hook use | [`RudderHook`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol), [mutant-killed hook gate](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md), [deployed hook](/docs/deployments/) | Testnet deployment |
+| User path | [`/try` walkthrough](/docs/index/#try-it-in-two-minutes), [`/proof` simulation](https://github.com/Sendi0011/Rudder/tree/main/frontend/src/app/proof), [video outline](/docs/video/) | Simulations send no transaction |
+| Real-world operation | [broadcast hashes](/docs/deployments/#transaction-hashes), [verification log](/docs/deployments/#verification-log), [recorded fork result](/docs/deployments/#checks-before-broadcast) | Testnet only |
+| Partners | [Partner integrations](/docs/index/#partner-integrations) | None claimed |
+
+No score is assigned here. The table points to records a reviewer can run or read.
 
 ## Known limitations
-See `KNOWN_LIMITATIONS.md` for the full, maintained list. In short: the hold benchmark is a
-deliberate lower bound that overstates active skill, the NAV-loss bound and daily bucket are
-rebalance-accounting guards rather than market drawdown protection, the
-fork test and deploy broadcast have not been run against a live RPC, and there is no third-party
-audit.
+
+See [`KNOWN_LIMITATIONS.md`](/docs/known_limitations/) for the maintained list. The main boundaries are:
+the hold benchmark overstates skill, the NAV-loss bound and daily bucket are rebalance-accounting
+guards rather than market drawdown protection, every price-impact guard uses the tighter of the
+curator's limit up to `10_000` bps and the `50` bps protocol cap
+([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/libraries/EnvelopeLib.sol), [source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)),
+the leaderboard is size-blind, there is no high-water mark, the contracts are on a testnet, and there
+is no third-party audit.
 
 ## Static analysis
+
 `slither` was not available in the development environment, so no automated static-analysis results
 are claimed. We do not report tooling findings we did not run.
 

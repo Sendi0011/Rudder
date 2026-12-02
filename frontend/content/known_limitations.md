@@ -5,10 +5,10 @@ each item is either an accepted design trade-off or work that is not yet done.
 
 ## Design trade-offs
 
-- **The hold benchmark is intentionally lenient.** Alpha is measured against simply holding the
-  deposited assets, so a curator is credited for any return above hold, including what a passive
-  LP would earn. This overstates active skill: the benchmark does not isolate skill from beta, from
-  passive LP yield, or from the pool's own price path.
+- **The hold benchmark is intentionally lenient.** Alpha is measured against holding the deposited
+  assets, so a curator is credited for any return above hold, including what a passive LP would earn.
+  This overstates active skill: the benchmark does not isolate skill from beta, from passive LP yield,
+  or from the pool's own price path.
 - **The NAV-loss bound is realistically a rounding guard.** Positions are valued at the TWAP before
   and after a rebalance, so a same-price re-centre preserves NAV to first order. Envelope authors
   should not rely on `maxNavLossBps` for large drawdown protection.
@@ -18,10 +18,17 @@ each item is either an accepted design trade-off or work that is not yet done.
 - **Curator fees are pull-based.** Fees accrue into `pendingFees0/1` and are withdrawn by the fee
   recipient; the vault never pushes tokens to the recipient, so a reverting recipient cannot block
   LP withdrawals.
-- **First deposit bootstraps the oracle.** A pool has no TWAP before it has liquidity to swap
-  against, so the vault's first deposit and first range-set bypass the oracle-readiness gate. Every
-  subsequent deposit and rebalance requires a ready oracle; the exemption is a one-way flag that
+- **Initial deposit bootstraps the oracle.** A pool has no TWAP before it has liquidity to swap
+  against, so the vault's initial deposit and initial range-set bypass the oracle-readiness gate. Every
+  later deposit and rebalance requires a ready oracle; the exemption is a one-way flag that
   never re-opens.
+- **Deposits are priced at the TWAP.** Spot can differ by about `1%` (`109` bps in the recorded guard
+  case) before the deposit reverts; see [`evidence/deposit_guard.json`](https://github.com/Sendi0011/Rudder/raw/main/evidence/deposit_guard.json).
+- **The leaderboard is size-blind.** Alpha is a dimensionless return, so a single-LP vault can be used
+  to shape a rank. Shares and AUM are displayed for context and do not enter the score.
+- **Performance fees have no high-water mark.** Fees are charged on positive value above hold, capped,
+  and crystallized at withdrawal. A stale oracle yields zero fee in
+  [`RudderVault.sol`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol).
 
 ## What the envelope costs
 
@@ -56,9 +63,12 @@ each item is either an accepted design trade-off or work that is not yet done.
   interpolated between bracketing samples, so an extra checkpoint caused by that flow does not move
   the anchor. The first interval after launch is unscored: with one sample, the cutoff anchor is that
   sample itself.
-- **Deposits are capped by a protocol ceiling.** The spot-vs-TWAP deviation bound on deposits is the
-  tighter of the strategy envelope and `PROTOCOL_MAX_PRICE_IMPACT_BPS`, so a curator cannot disable the
-  guard by widening its own envelope.
+- **Every spot-vs-TWAP path shares the protocol ceiling.** Deposits, the rebalance pre-check, the
+  vault's own swap, and the post-swap re-check all use the tighter of the strategy envelope and
+  `PROTOCOL_MAX_PRICE_IMPACT_BPS = 50`, so a curator cannot widen the accepted deviation by writing a
+  larger `maxPriceImpactBps`.
+- **A redeploy cannot collide with an occupied hook.** The deploy script mines the permission bits
+  against the canonical CREATE2 proxy and skips any candidate address that already has code.
 - **A registry failure cannot block exits.** The vault reports alpha best-effort, so a revert in the
   registry never turns a withdrawal into a revert.
 - **Rebalance loss has a spendable daily allowance.** A leaky bucket in `RudderVault` caps the
@@ -68,13 +78,6 @@ each item is either an accepted design trade-off or work that is not yet done.
 
 ## Not yet done
 
-- **Fork test against the live network.** `contracts/test/Fork.t.sol` compiles and is skipped (not
-  failed) when `UNICHAIN_SEPOLIA_RPC_URL` is unset. It has not been executed against a real RPC in
-  this environment. The official Unichain Sepolia addresses are recorded in `OPEN_QUESTIONS.md`;
-  the local integration suite runs against the canonical v4 `PoolManager` deployed in-process.
-- **Deployment has only been dry-run.** `Deploy.s.sol` was exercised offline (no `--broadcast`);
-  a real broadcast to Unichain Sepolia still requires an RPC and a funded key. The hook salt is
-  mined at runtime against the CREATE2 deployer, so it cannot go stale.
 - **No third-party audit.** The code has been exercised by unit, integration, fuzz and stateful
   invariant tests (see the test suite), but it has not been reviewed by an external auditor.
 - **Static analysis not claimed.** `slither` was not available in the development environment, so
@@ -82,6 +85,13 @@ each item is either an accepted design trade-off or work that is not yet done.
   run.
 
 ## Environment
+
+- **Testnet only.** The contracts are broadcast on Unichain Sepolia, not mainnet. Deployment
+  addresses, broadcast hashes, verification results and the recorded fork lifecycle result are in
+  [`DEPLOYMENTS.md`](/docs/deployments/).
+- **The fork test is recorded and rerunnable.** `contracts/test/Fork.t.sol` is skipped (not failed)
+  when `UNICHAIN_SEPOLIA_RPC_URL` is unset. The recorded live-RPC run passed; rerun it with the
+  command in [`DEPLOYMENTS.md`](/docs/deployments/).
 
 - **`via-ir` is required.** The default compilation pipeline produces a "Stack too deep" error in
   `RudderVault.withdraw`; the project builds and tests with `--via-ir`.
