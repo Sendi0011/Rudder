@@ -401,6 +401,11 @@ export const RudderVaultAbi = [
         "name": "maxNavLossBps",
         "type": "int24",
         "internalType": "int24"
+      },
+      {
+        "name": "maxDailyNavLossBps",
+        "type": "uint32",
+        "internalType": "uint32"
       }
     ],
     "stateMutability": "view"
@@ -519,7 +524,33 @@ export const RudderVaultAbi = [
   },
   {
     "type": "function",
+    "name": "lastBucketUpdate",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint48",
+        "internalType": "uint48"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "lastRebalanceTimestamp",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "lossBucket",
     "inputs": [],
     "outputs": [
       {
@@ -1023,6 +1054,31 @@ export const RudderVaultAbi = [
   },
   {
     "type": "event",
+    "name": "LossBucketUpdated",
+    "inputs": [
+      {
+        "name": "strategyId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "costMicroBps",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "bucketAfterMicroBps",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "Rebalance",
     "inputs": [
       {
@@ -1145,6 +1201,27 @@ export const RudderVaultAbi = [
         "name": "account",
         "type": "address",
         "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "DailyNavLossBudgetExceeded",
+    "inputs": [
+      {
+        "name": "bucket",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "cost",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "capacity",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ]
   },
@@ -1429,77 +1506,5 @@ export const RudderVaultAbi = [
     "type": "error",
     "name": "ZeroAmount",
     "inputs": []
-  },
-  {
-    "type": "function",
-    "name": "lossBucket",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "lastBucketUpdate",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "",
-        "type": "uint48",
-        "internalType": "uint48"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "event",
-    "anonymous": false,
-    "name": "LossBucketUpdated",
-    "inputs": [
-      {
-        "name": "strategyId",
-        "type": "uint256",
-        "indexed": true,
-        "internalType": "uint256"
-      },
-      {
-        "name": "costMicroBps",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      },
-      {
-        "name": "bucketAfterMicroBps",
-        "type": "uint256",
-        "indexed": false,
-        "internalType": "uint256"
-      }
-    ]
-  },
-  {
-    "type": "error",
-    "name": "DailyNavLossBudgetExceeded",
-    "inputs": [
-      {
-        "name": "bucket",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "cost",
-        "type": "uint256",
-        "internalType": "uint256"
-      },
-      {
-        "name": "capacity",
-        "type": "uint256",
-        "internalType": "uint256"
-      }
-    ]
   }
 ] as const;
