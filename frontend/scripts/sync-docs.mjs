@@ -8,13 +8,36 @@ const root = path.resolve(here, "../..");
 const contentDir = path.resolve(here, "../content");
 
 function git(args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  return execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+}
+
+function normalizeRepoUrl(url) {
+  return url
+    .trim()
+    .replace(/^git@github.com:/, "https://github.com/")
+    .replace(/\.git$/, "")
+    .replace(/\/$/, "");
+}
+
+function resolveOrigin() {
+  if (process.env.DOCS_REPO_URL) return normalizeRepoUrl(process.env.DOCS_REPO_URL);
+  try {
+    return normalizeRepoUrl(git(["remote", "get-url", "origin"]));
+  } catch {
+    // Vercel's build checkout has no git remote.
+  }
+  const owner = process.env.VERCEL_GIT_REPO_OWNER;
+  const slug = process.env.VERCEL_GIT_REPO_SLUG;
+  if (owner && slug) return `https://github.com/${owner}/${slug}`;
+  return "https://github.com/Sendi0011/Rudder";
 }
 
 const sourceRef = process.env.DOCS_SOURCE_REF || "main";
-const origin = git(["remote", "get-url", "origin"])
-  .replace(/^git@github.com:/, "https://github.com/")
-  .replace(/\.git$/, "");
+const origin = resolveOrigin();
 
 const groups = {
   Start: ["index", "how-it-works", "glossary", "demo", "video", "mandate", "claims"],
