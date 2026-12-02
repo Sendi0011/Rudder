@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,32 @@ const targets = [
 ];
 
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
+
+const requiredArtifacts = [
+  join(out, "EnvelopeLib.t.sol/EnvelopeLibWrapper.json"),
+  ...targets.map(([, artifactPath]) => join(out, artifactPath)),
+];
+
+let hasArtifacts = true;
+for (const path of requiredArtifacts) {
+  try {
+    await access(path);
+  } catch {
+    hasArtifacts = false;
+    break;
+  }
+}
+
+if (!hasArtifacts) {
+  const fallback = join(destination, "index.ts");
+  try {
+    await access(fallback);
+  } catch {
+    throw new Error(`Foundry artifacts are missing under ${out} and no committed ABIs exist at ${destination}`);
+  }
+  console.log(`Foundry artifacts not found under ${out}; keeping committed ABIs in src/abis.`);
+  process.exit(0);
+}
 
 async function envelopeShape() {
   const wrapper = await readJson(join(out, "EnvelopeLib.t.sol/EnvelopeLibWrapper.json"));
