@@ -4,6 +4,8 @@ Trust the rules, not the manager.
 
 Curated liquidity delegates range choices. Rudder lets a curator steer while keeping the delegation bounded on-chain and the exit independent of the oracle.
 
+The deployed build applies a `50` bps protocol-wide spot-versus-TWAP ceiling to deposits, the rebalance pre-check, the vault swap, and the post-swap re-check, and seeds every strategy at that ceiling. The deploy path also skips CREATE2 salts whose address already has code before broadcasting. The Unichain Sepolia addresses below were deployed from this build, and `scripts/verify-deployment.sh` checks the README table, runtime code hashes, bindings, and seeded caps.
+
 Live app: URL not added. · Demo video: URL not added; outline in [`docs/VIDEO.md`](docs/VIDEO.md). · [Contracts](#deployed-contracts) · [Docs](docs/CLAIMS.md)
 
 ## What no curator can do
