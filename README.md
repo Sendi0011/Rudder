@@ -12,12 +12,12 @@ rebalances revert, and oracle failure cannot block withdrawals.
 ![204 contract tests](https://img.shields.io/badge/contracts-204%20tests-0A7A5A)
 ![Not audited](https://img.shields.io/badge/audit-not%20reviewed-B42318)
 
-[Open the live app](https://rudder-ruby.vercel.app)
+[Watch the demo video](https://youtu.be/9RdL5CUkM7c) · [Open the live app](https://rudder-ruby.vercel.app)
 
 [Why](#the-problem) · [Rules](#the-seven-rules-a-curator-cannot-break) · [How it works](#how-it-works) · [Contracts](#deployed-contracts) · [Tests](#contract-test-suite) · [Evidence](#numbers) · [Run](#run-it-locally) · [Docs](#documentation)
 
-> **Status:** [live app](https://rudder-ruby.vercel.app) and contracts on Unichain Sepolia (chain
-> `1301`). Demo video not published yet. Testnet only, not audited, no profit guarantee.
+> **Status:** [demo video](https://youtu.be/9RdL5CUkM7c) · [live app](https://rudder-ruby.vercel.app) ·
+> contracts on Unichain Sepolia (chain `1301`). Testnet only, not audited, no profit guarantee.
 
 ## At a glance
 
@@ -384,9 +384,9 @@ routes, accessibility, theme persistence, and the signature-free proof flow.
   deposits and rebalances require a ready oracle; the exemption clears only when one of those paths
   runs with a ready oracle, so swaps alone do not clear it. Oracle failure still cannot block a
   withdrawal.
-- The hosted app is live at [rudder-ruby.vercel.app](https://rudder-ruby.vercel.app); the demo video
-  is not published yet. The contracts are on a testnet.
-- No partner SDK, adapter, route, or partner-specific callback exists.
+- The [demo video](https://youtu.be/9RdL5CUkM7c) shows the testnet app. The contracts are on a testnet.
+- Unichain integration is deployment and frontend network support; no Unichain-specific SDK,
+  adapter, route, or callback is used ([integration details](#partner-integrations)).
 - Rudder has not been audited. The tests and artifacts are local checks, not a security review.
   <!-- claim:RUD-028 -->
 
@@ -453,8 +453,13 @@ transaction.
 
 ## Partner integrations
 
-No partner integrations. <!-- claim:RUD-020 --> Rudder uses the standard v4 PoolManager and
-OpenZeppelin primitives ([source](contracts/src), [source](foundry.toml)).
+**Unichain:** Rudder's hook, registry, vault implementation, factory, migrator, and three seeded
+vaults are deployed on Unichain Sepolia (chain `1301`). The frontend is configured with the chain
+ID, RPC, and explorer ([deployment addresses](contracts/deployments.json), [seeded vaults](contracts/seed.json), [chain configuration](frontend/src/lib/chain.ts)).
+
+No Unichain-specific SDK or proprietary service is used. <!-- claim:RUD-020 --> The contracts use
+the standard v4 PoolManager and OpenZeppelin primitives ([source](contracts/src),
+[source](foundry.toml)).
 
 ## Credits
 
