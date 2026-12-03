@@ -1,34 +1,23 @@
-![Rudder: curated liquidity inside published limits](frontend/public/og.svg)
+# Rudder
 
-<h1 align="center">Rudder</h1>
+**Trust the rules, not the manager.**
 
-<p align="center">
-  <strong>Trust the rules, not the manager.</strong><br>
-  Bounded curator delegation for Uniswap v4 liquidity, with an exit the oracle cannot block.
-</p>
+Curators can steer a Uniswap v4 range, but only within seven published on-chain limits. Out-of-bounds
+rebalances revert, and oracle failure cannot block withdrawals.
 
-<p align="center">
-  <a href="https://github.com/Sendi0011/Rudder/actions/workflows/ci.yml"><img alt="Contracts CI" src="https://github.com/Sendi0011/Rudder/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/Sendi0011/Rudder/actions/workflows/frontend.yml"><img alt="Frontend CI" src="https://github.com/Sendi0011/Rudder/actions/workflows/frontend.yml/badge.svg"></a>
-  <img alt="Uniswap v4" src="https://img.shields.io/badge/Uniswap-v4-FF007A">
-  <img alt="Chain: Unichain Sepolia" src="https://img.shields.io/badge/chain-Unichain%20Sepolia-6C5CE7">
-  <img alt="204 contract tests" src="https://img.shields.io/badge/contracts-204%20tests-0A7A5A">
-  <img alt="Not audited" src="https://img.shields.io/badge/audit-not%20reviewed-B42318">
-</p>
+[![Contracts CI](https://github.com/Sendi0011/Rudder/actions/workflows/ci.yml/badge.svg)](https://github.com/Sendi0011/Rudder/actions/workflows/ci.yml)
+[![Frontend CI](https://github.com/Sendi0011/Rudder/actions/workflows/frontend.yml/badge.svg)](https://github.com/Sendi0011/Rudder/actions/workflows/frontend.yml)
+![Uniswap v4](https://img.shields.io/badge/Uniswap-v4-FF007A)
+![Chain: Unichain Sepolia](https://img.shields.io/badge/chain-Unichain%20Sepolia-6C5CE7)
+![204 contract tests](https://img.shields.io/badge/contracts-204%20tests-0A7A5A)
+![Not audited](https://img.shields.io/badge/audit-not%20reviewed-B42318)
 
-<p align="center">
-  <a href="#the-problem">Why</a> ·
-  <a href="#the-seven-rules-a-curator-cannot-break">Rules</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#deployed-contracts">Contracts</a> ·
-  <a href="#contract-test-suite">Tests</a> ·
-  <a href="#numbers">Evidence</a> ·
-  <a href="#run-it-locally">Run</a> ·
-  <a href="#documentation">Docs</a>
-</p>
+[Open the live app](https://rudder-ruby.vercel.app)
 
-> **Status:** live contracts on Unichain Sepolia (chain `1301`). The hosted app and demo video are not
-> published yet. Testnet only, not audited, no profit guarantee.
+[Why](#the-problem) · [Rules](#the-seven-rules-a-curator-cannot-break) · [How it works](#how-it-works) · [Contracts](#deployed-contracts) · [Tests](#contract-test-suite) · [Evidence](#numbers) · [Run](#run-it-locally) · [Docs](#documentation)
+
+> **Status:** [live app](https://rudder-ruby.vercel.app) and contracts on Unichain Sepolia (chain
+> `1301`). Demo video not published yet. Testnet only, not audited, no profit guarantee.
 
 ## At a glance
 
@@ -325,8 +314,8 @@ bash scripts/mutation.sh
 
 ## Run it locally
 
-The contracts are live; the hosted app is not published yet. Run the static app locally against the
-deployed testnet state:
+The [hosted app](https://rudder-ruby.vercel.app) is live. To run the app locally against the deployed
+testnet state:
 
 ```sh
 git clone --recurse-submodules https://github.com/Sendi0011/Rudder.git
@@ -395,7 +384,8 @@ routes, accessibility, theme persistence, and the signature-free proof flow.
   deposits and rebalances require a ready oracle; the exemption clears only when one of those paths
   runs with a ready oracle, so swaps alone do not clear it. Oracle failure still cannot block a
   withdrawal.
-- The hosted app and demo video are not published yet. The contracts are on a testnet.
+- The hosted app is live at [rudder-ruby.vercel.app](https://rudder-ruby.vercel.app); the demo video
+  is not published yet. The contracts are on a testnet.
 - No partner SDK, adapter, route, or partner-specific callback exists.
 - Rudder has not been audited. The tests and artifacts are local checks, not a security review.
   <!-- claim:RUD-028 -->

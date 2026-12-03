@@ -5,8 +5,6 @@ Kept short and current.
 
 ## Open
 
-- **Live app URL.** Add the final Vercel URL to the submission when the deployment is published. The
-  local path is in [`README`](../README.md#run-it-locally).
 - **Demo video URL.** Not added. The recording outline is in [`VIDEO.md`](VIDEO.md).
 - **No third-party audit.** The code has unit, integration, fuzz and stateful invariant tests, but no
   external review. See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).

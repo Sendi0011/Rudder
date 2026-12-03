@@ -89,10 +89,10 @@ export default function Home() {
           <h1>Trust the rules, not the manager.</h1>
           <p>
             <span data-claim="RUD-002">
-              A curator can steer one Uniswap v4 range, but seven published limits travel with the
-              strategy on-chain. A move outside those checks reverts in the same transaction.
+              Curators can steer a Uniswap v4 range, but only within seven published on-chain limits.
+              Out-of-bounds rebalances revert,
             </span>{" "}
-            <span data-claim="RUD-001">An exit does not wait for a healthy price feed.</span>
+            <span data-claim="RUD-001">and oracle failure cannot block withdrawals.</span>
           </p>
           <div className="button-row">
             <Link href="/try/" className="button">

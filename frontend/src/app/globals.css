@@ -1439,6 +1439,13 @@ tbody tr:last-child td {
   margin-block: 1.5rem;
 }
 
+.docs-prose img.docs-badge {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0.35rem 0.35rem 0;
+  vertical-align: middle;
+}
+
 .docs-prose > p:last-of-type {
   max-width: none;
   margin-top: 2rem;

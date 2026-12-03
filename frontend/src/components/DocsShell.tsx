@@ -91,7 +91,9 @@ const components: Components = {
   },
   img({ src, alt }) {
     if (!src) return null;
-    return <img src={src} alt={alt ?? ""} loading="lazy" />;
+    const badge =
+      typeof src === "string" && (src.includes("shields.io") || src.includes("/actions/workflows/"));
+    return <img className={badge ? "docs-badge" : undefined} src={src} alt={alt ?? ""} loading="lazy" />;
   },
   pre({ children }) {
     return <CodeBlock>{children}</CodeBlock>;
