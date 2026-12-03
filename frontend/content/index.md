@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="frontend/public/og.svg" alt="Rudder: curated liquidity inside published limits" width="760">
-</p>
+![Rudder: curated liquidity inside published limits](/og.svg)
 
 <h1 align="center">Rudder</h1>
 
 <p align="center">
   <strong>Trust the rules, not the manager.</strong><br>
-  Curated Uniswap v4 liquidity with on-chain limits and an exit the oracle cannot block.
+  Bounded curator delegation for Uniswap v4 liquidity, with an exit the oracle cannot block.
 </p>
 
 <p align="center">
@@ -40,7 +38,7 @@
 | Who steers | A registered curator chooses the range inside an on-chain envelope |
 | Who holds funds | The vault; the curator has no withdrawal or transfer right |
 | What is enforced | Range width, centre shift, TWAP distance, rebalance interval, spot-vs-TWAP impact, NAV-loss floor, daily loss budget |
-| What cannot be blocked | LP exits: no oracle read, no registry read, no curator approval, no unbounded loop |
+| What cannot be blocked | LP exits remain available during oracle or registry failure; unavailable fee inputs mean zero fee and pro-rata settlement |
 | Contract tests | **204 test functions** across **31 suites**: 186 standard, 8 fuzz, 10 stateful invariants |
 | Mutation tests | **38 recorded mutants, 38 killed** by named regression tests |
 | Invariant runs | **64 runs at depth 128**, with **887 / 897** handler calls before and after |
@@ -68,7 +66,7 @@ depend on a healthy price feed.
 | 3 | One rebalance cannot lose more than **500 bps** of NAV at the TWAP. | `PROTOCOL_MAX_NAV_LOSS_BPS` |
 | 4 | The daily leaky bucket cannot spend more than **1,000 bps**; a tighter budget takes effect immediately. | `PROTOCOL_MAX_DAILY_NAV_LOSS_BPS`, `RudderVault` bucket |
 | 5 | A looser envelope must wait **24 hours** and clear the timelock. | `StrategyRegistry.LOOSEN_DELAY` |
-| 6 | Withdrawals never read the oracle, registry, or curator. | `RudderVault.withdraw`  |
+| 6 | Oracle or registry failure cannot block withdrawals; when fee inputs are unavailable, the exit settles pro rata with zero fee. | `RudderVault.withdraw`  |
 | 7 | Poking alpha cannot move funds, mint shares, or pay fees. | `RudderVault.pokeAlpha`  |
 
 The envelope is stored per vault in the registry. Tightening is instant; loosening is delayed. The
@@ -84,18 +82,7 @@ curator can propose a range, but the vault checks it before liquidity moves.
 6. Performance fees are charged on positive value above holding, capped, and crystallized at withdrawal ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/libraries/NAVMath.sol)).
 7. Alpha compares vault return with holding the deposited assets; AUM and volume never enter the score ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/StrategyRegistry.sol)).
 
-```mermaid
-flowchart LR
-    LP[LP deposit] --> V[Vault shares]
-    C[Curator range] --> E[Envelope checks in vault]
-    E --> P[v4 PoolManager]
-    P --> H[RudderHook pre-swap tick sample]
-    H --> T[TWAP ring]
-    T --> E
-    T --> N[NAV, fees, alpha versus hold]
-    V --> W[Withdrawal]
-    W --> N
-```
+![Rudder flow: LP deposits and curator ranges pass through vault envelope checks and the v4 hook; exits use vault shares](/rudder-flow.svg)
 
 ## Architecture
 
@@ -338,8 +325,8 @@ bash scripts/mutation.sh
 
 ## Run it locally
 
-The contracts are live. The app is not hosted yet. To run the app against the deployed testnet
-state:
+The contracts are live; the hosted app is not published yet. Run the static app locally against the
+deployed testnet state:
 
 ```sh
 git clone --recurse-submodules https://github.com/Sendi0011/Rudder.git
@@ -404,8 +391,10 @@ routes, accessibility, theme persistence, and the signature-free proof flow.
   including passive LP yield and market direction ([source](/docs/known_limitations/)).
 - The NAV-loss bound compounds accounting loss measured by the vault, not market-price drawdown. A
   same-price re-centre preserves NAV to first order, so the bound mainly catches rounding.
-- The first deposit and first range-set bootstrap the oracle; later deposits and rebalances require a
-  ready oracle, while withdrawals never do.
+- The first deposit and first range-set bootstrap the oracle and set a one-way exemption. Later
+  deposits and rebalances require a ready oracle; the exemption clears only when one of those paths
+  runs with a ready oracle, so swaps alone do not clear it. Oracle failure still cannot block a
+  withdrawal.
 - The hosted app and demo video are not published yet. The contracts are on a testnet.
 - No partner SDK, adapter, route, or partner-specific callback exists.
 - Rudder has not been audited. The tests and artifacts are local checks, not a security review.
@@ -460,6 +449,12 @@ whole ecosystem, and the comparison is not a priority judgment.
 Rudder uses a Uniswap v4 hook as the enforcement point for curated liquidity. `VaultFactory` pins the
 hook so every vault shares the same gating and price source
 ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/VaultFactory.sol)).
+
+Originality: this is bounded curator delegation, not a claim of priority. Each vault publishes a
+seven-field envelope; the vault enforces it on every rebalance and the hook independently rechecks
+range width, alignment, TWAP distance and interval on liquidity adds. Tightening is instant and
+loosening waits 24 hours. Fees are charged only against each depositor's hold basket, alpha ranks
+return against holding rather than size, and an unhealthy oracle cannot block an exit.
 
 The reviewer walkthrough is in [`docs/DEMO.md`](/docs/demo/): register a bounded strategy, create a
 vault, deposit, swap to prime the TWAP, rebalance inside and outside the envelope, reject a

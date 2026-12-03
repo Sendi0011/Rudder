@@ -1,6 +1,7 @@
 # Demo
 
-A ~3-minute walkthrough for reviewers.
+A ~3-minute walkthrough for reviewers running the app locally. The recorded video uses the
+simulation-only path in [`VIDEO.md`](/docs/video/); do not broadcast during capture.
 
 ## Setup
 
@@ -15,9 +16,11 @@ A ~3-minute walkthrough for reviewers.
    shift, interval, price impact, NAV loss, distance from the TWAP).
 2. **Create a vault** for an initialized pool; show that the factory pins the hook and refuses an
    uninitialized pool or a foreign hook.
-3. **Deposit** — mine a position and show the first-depositor bootstrap behaviour (the oracle gate
-   is waived exactly once).
-4. **Swap** the pool twice to make the TWAP live; show `hook.isOracleReady(key) == true`.
+3. **Deposit** — mine a position and show the first-depositor bootstrap behaviour. The initial
+   deposit and range-set waive the oracle gate and set a one-way exemption.
+4. **Swap** the pool to make the TWAP live; show `hook.isOracleReady(key) == true`. The exemption
+   clears only when a later deposit or rebalance runs with a ready oracle, so swaps alone do not
+   clear it.
 5. **Rebalance** inside the envelope, then attempt an out-of-bounds rebalance and show the specific
    `EnvelopeLib` revert — the curator is bounded on-chain.
 6. **Manipulate** the spot in a single block and show the pre-swap oracle and deposit deviation

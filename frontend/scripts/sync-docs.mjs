@@ -84,6 +84,9 @@ function rewrite(markdown, source) {
     if (/^https?:\/\//.test(target) || target.startsWith("#") || target.startsWith("mailto:")) return whole;
     const clean = target.split("#")[0];
     const hash = target.includes("#") ? `#${target.split("#")[1]}` : "";
+    if (bang && clean.startsWith("frontend/public/")) {
+      return `![${label}](/${path.posix.basename(clean)}${hash})`;
+    }
     const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(source), clean));
     const slug = resolved.replace(/\.md$/, "").replace(/^docs\//, "").replace(/^README$/, "index").toLowerCase();
     if (sources.has(slug) && clean.endsWith(".md")) {

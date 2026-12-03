@@ -6,7 +6,12 @@ import { isAddress } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
 import { CHAIN_ID, migratorAddress, poolKey, shortAddress } from "@/lib/chain";
 import { useChainData } from "@/lib/chainData";
-import { ENVELOPE_LIMITS, isTighterEnvelope, validateEnvelope } from "@/lib/envelope";
+import {
+  ENVELOPE_LIMITS,
+  effectivePriceImpactBps,
+  isTighterEnvelope,
+  validateEnvelope,
+} from "@/lib/envelope";
 import { countdown, formatCount, formatSigned, formatToken } from "@/lib/format";
 import { rudderHookReads } from "@/lib/contracts/rudderHook";
 import { rudderVaultCalls, rudderVaultReads } from "@/lib/contracts/rudderVault";
@@ -45,7 +50,7 @@ const ENVELOPE_FIELDS: readonly {
   { key: "maxCenterShift", label: "Center move limit", hint: "How far the range center may move.", suffix: "ticks", unit: "ticks" },
   { key: "maxTwapDistanceTicks", label: "Price distance limit", hint: "How far a bound may sit from the average price.", suffix: "ticks", unit: "ticks" },
   { key: "minRebalanceInterval", label: "Rebalance interval", hint: "Least time between rebalances.", suffix: "seconds", unit: "seconds" },
-  { key: "maxPriceImpactBps", label: "Price-impact cap", hint: "Price impact allowed on a rebalance.", suffix: "bps", unit: "bps" },
+  { key: "maxPriceImpactBps", label: "Price-impact cap", hint: "Price impact allowed on a rebalance; the protocol cap is 50 bps.", suffix: "bps", unit: "bps" },
   { key: "maxNavLossBps", label: "Per-rebalance loss cap", hint: "Single rebalance loss allowed.", suffix: "bps", unit: "bps" },
   { key: "maxDailyNavLossBps", label: "Daily rebalance-loss cap", hint: "Loss budget across one day.", suffix: "bps", unit: "bps" },
 ];
@@ -221,11 +226,11 @@ function buildChecks(input: {
     {
       key: "impact",
       label: "Price impact",
-      pass: impactBps !== undefined && impactBps <= input.envelope.maxPriceImpactBps,
+      pass: impactBps !== undefined && impactBps <= effectivePriceImpactBps(input.envelope),
       detail:
         impactBps === undefined
           ? "Oracle quotes are unavailable; the shared check reads them again."
-          : `${formatCount(impactBps)} indicative bps against ${formatCount(input.envelope.maxPriceImpactBps)} bps`,
+          : `${formatCount(impactBps)} indicative bps against ${formatCount(effectivePriceImpactBps(input.envelope))} bps`,
     },
     {
       key: "nav",

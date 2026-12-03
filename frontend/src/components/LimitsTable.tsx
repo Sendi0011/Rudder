@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { effectivePriceImpactBps } from "@/lib/envelope";
 import { formatBps, formatCount, formatSigned } from "@/lib/format";
 import type { Envelope } from "@/lib/types";
 
@@ -31,6 +32,7 @@ function Used({ value, limit, suffix = "", note }: { value: number | null; limit
 export default function LimitsTable({ envelope, usage }: { envelope: Envelope; usage: LimitUsage }) {
   const capacityMicroBps = (BigInt(envelope.maxDailyNavLossBps) * 1_000_000n) / 2n;
   const bucketUsed = usage.dailyBucketMicroBps === null ? null : Number(usage.dailyBucketMicroBps) / 1_000_000;
+  const effectiveImpact = effectivePriceImpactBps(envelope);
 
   return (
     <section aria-labelledby="limits-heading">
@@ -89,8 +91,11 @@ export default function LimitsTable({ envelope, usage }: { envelope: Envelope; u
             </tr>
             <tr>
               <th scope="row" className="font-normal">Price impact</th>
-              <td>{formatBps(envelope.maxPriceImpactBps, 0)}</td>
-              <td><Used value={usage.priceImpact} limit={envelope.maxPriceImpactBps} suffix=" bps" /></td>
+              <td>
+                {formatBps(effectiveImpact, 0)}
+                {envelope.maxPriceImpactBps > effectiveImpact ? " (protocol cap)" : ""}
+              </td>
+              <td><Used value={usage.priceImpact} limit={effectiveImpact} suffix=" bps" /></td>
             </tr>
             <tr>
               <th scope="row" className="font-normal">NAV-loss floor</th>

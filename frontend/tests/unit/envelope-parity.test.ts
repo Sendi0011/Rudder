@@ -21,7 +21,7 @@ const seeds: Envelope[] = [
     maxCenterShift: 600,
     maxTwapDistanceTicks: 1200,
     minRebalanceInterval: 3600,
-    maxPriceImpactBps: 200,
+    maxPriceImpactBps: 50,
     maxNavLossBps: -50,
     maxDailyNavLossBps: 200,
   },
@@ -30,7 +30,7 @@ const seeds: Envelope[] = [
     maxCenterShift: 1200,
     maxTwapDistanceTicks: 2400,
     minRebalanceInterval: 1800,
-    maxPriceImpactBps: 500,
+    maxPriceImpactBps: 50,
     maxNavLossBps: -100,
     maxDailyNavLossBps: 500,
   },
@@ -39,7 +39,7 @@ const seeds: Envelope[] = [
     maxCenterShift: 2400,
     maxTwapDistanceTicks: 4800,
     minRebalanceInterval: 600,
-    maxPriceImpactBps: 1000,
+    maxPriceImpactBps: 50,
     maxNavLossBps: -200,
     maxDailyNavLossBps: 1000,
   },
@@ -82,13 +82,13 @@ describe("envelope parity", () => {
     expect(envelopeEffect(seeds[0]!)).toEqual({
       widthTicks: 1200,
       maxMoveTicks: 600,
-      maxPriceImpactPercent: "2%",
+      maxPriceImpactPercent: "0.5%",
       dailyLossPercent: "2%",
     });
     expect(envelopeEffect(seeds[2]!)).toEqual({
       widthTicks: 4800,
       maxMoveTicks: 2400,
-      maxPriceImpactPercent: "10%",
+      maxPriceImpactPercent: "0.5%",
       dailyLossPercent: "10%",
     });
   });

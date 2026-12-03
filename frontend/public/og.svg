@@ -2,7 +2,11 @@
   <rect width="1200" height="630" fill="#EAEFF2" />
   <rect x="80" y="80" width="1040" height="470" fill="#F6F8F9" stroke="#C7D0D7" stroke-width="2" />
   <rect x="80" y="80" width="12" height="470" fill="#2C4BD6" />
-  <text x="140" y="240" fill="#14253A" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700">Rudder</text>
+  <rect x="140" y="166" width="88" height="88" rx="18" fill="#2C4BD6" />
+  <g transform="translate(140 166) scale(1.375)">
+    <path d="M18 14h20c10 0 16 5 16 13 0 6-3 10-9 12l11 11H35L25 39h-7v11H18V14Zm7 7v11h12c5 0 8-2 8-6s-3-5-8-5H25Z" fill="#F5F8F9" />
+  </g>
+  <text x="260" y="240" fill="#14253A" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700">Rudder</text>
   <text x="142" y="320" fill="#5F7285" font-family="Helvetica, Arial, sans-serif" font-size="34">Curated liquidity inside published limits</text>
   <rect x="140" y="380" width="240" height="6" fill="#2C4BD6" />
   <rect x="396" y="380" width="120" height="6" fill="#BCD8D1" />

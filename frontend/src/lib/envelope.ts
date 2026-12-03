@@ -1,10 +1,16 @@
 import type { Envelope } from "@/lib/types";
 
+export const PROTOCOL_MAX_PRICE_IMPACT_BPS = 50;
+
 export const ENVELOPE_LIMITS = {
   maxNavLossFloor: -500,
   maxDailyNavLossBps: 1000,
   maxPriceImpactBps: 10000,
 } as const;
+
+export function effectivePriceImpactBps(envelope: Envelope): number {
+  return Math.min(PROTOCOL_MAX_PRICE_IMPACT_BPS, envelope.maxPriceImpactBps);
+}
 
 export function validateEnvelope(envelope: Envelope): string[] {
   const messages: string[] = [];
@@ -68,7 +74,7 @@ export function envelopeEffect(envelope: Envelope): {
   return {
     widthTicks: envelope.maxRangeWidth,
     maxMoveTicks: envelope.maxCenterShift,
-    maxPriceImpactPercent: percentFromBps(envelope.maxPriceImpactBps),
+    maxPriceImpactPercent: percentFromBps(effectivePriceImpactBps(envelope)),
     dailyLossPercent: percentFromBps(envelope.maxDailyNavLossBps),
   };
 }

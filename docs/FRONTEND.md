@@ -19,47 +19,47 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | StrategyRegistry | function | `MAX_LEADERBOARD_PAGE()` | not exposed: Protocol constant with no interface display. |
 | StrategyRegistry | function | `alphaAccumulator(uint256)` | internal |
 | StrategyRegistry | function | `alphaSamples(uint256)` | not exposed: Checkpoint count with no interface display. |
-| StrategyRegistry | function | `applyLoosenEnvelope(uint256)` | ui: /for-curators/console: apply loosening |
+| StrategyRegistry | function | `applyLoosenEnvelope(uint256)` | ui: /for-curators (console tab): apply loosening |
 | StrategyRegistry | function | `checkpointAlpha(uint256,int256)` | internal |
 | StrategyRegistry | function | `factory()` | ui: /contracts: address registry |
 | StrategyRegistry | function | `getAlpha(uint256)` | ui: /vaults: leaderboard |
 | StrategyRegistry | function | `getCurator(uint256)` | ui: /vaults/[id]: header |
-| StrategyRegistry | function | `getEnvelope(uint256)` | ui: /for-curators/console: envelope form |
-| StrategyRegistry | function | `isCurator(uint256,address)` | ui: /for-curators/console: access check |
+| StrategyRegistry | function | `getEnvelope(uint256)` | ui: /for-curators (console tab): envelope form |
+| StrategyRegistry | function | `isCurator(uint256,address)` | ui: /for-curators (console tab): access check |
 | StrategyRegistry | function | `leaderboard(uint256)` | ui: /vaults: leaderboard |
 | StrategyRegistry | function | `leaderboardPage(uint256,uint256)` | ui: /vaults: leaderboard |
 | StrategyRegistry | function | `nextStrategyId()` | not exposed: Registration counter with no interface display. |
 | StrategyRegistry | function | `owner()` | ui: /contracts: owner admin panel |
-| StrategyRegistry | function | `pendingEnvelope(uint256)` | ui: /for-curators/console: pending loosening |
-| StrategyRegistry | function | `queueLoosenEnvelope(uint256,tuple)` | ui: /for-curators/console: queue loosening |
+| StrategyRegistry | function | `pendingEnvelope(uint256)` | ui: /for-curators (console tab): pending loosening |
+| StrategyRegistry | function | `queueLoosenEnvelope(uint256,tuple)` | ui: /for-curators (console tab): queue loosening |
 | StrategyRegistry | function | `rankedCount()` | ui: /vaults: leaderboard |
-| StrategyRegistry | function | `registerStrategy(tuple)` | ui: /for-curators/register: step 2 simulate then sign |
+| StrategyRegistry | function | `registerStrategy(tuple)` | ui: /for-curators (register tab): step 2 simulate then sign |
 | StrategyRegistry | function | `setFactory(address)` | internal |
 | StrategyRegistry | function | `setStrategyVault(uint256,address)` | internal |
 | StrategyRegistry | function | `strategies(uint256)` | not exposed: Strategy record duplicated by getEnvelope and getCurator. |
-| StrategyRegistry | function | `strategyVault(uint256)` | ui: /for-curators/console: bound vault |
-| StrategyRegistry | function | `tightenEnvelope(uint256,tuple)` | ui: /for-curators/console: tighten envelope |
+| StrategyRegistry | function | `strategyVault(uint256)` | ui: /for-curators (console tab): bound vault |
+| StrategyRegistry | function | `tightenEnvelope(uint256,tuple)` | ui: /for-curators (console tab): tighten envelope |
 | StrategyRegistry | event | `AlphaCheckpointed(uint256,int256)` | ui: /vaults/[id]: activity feed |
-| StrategyRegistry | event | `EnvelopeLooseningApplied(uint256)` | ui: /for-curators/console: apply loosening |
-| StrategyRegistry | event | `EnvelopeLooseningQueued(uint256,uint256)` | ui: /for-curators/console: queue loosening |
-| StrategyRegistry | event | `EnvelopeTightened(uint256)` | ui: /for-curators/console: tighten envelope |
+| StrategyRegistry | event | `EnvelopeLooseningApplied(uint256)` | ui: /for-curators (console tab): apply loosening |
+| StrategyRegistry | event | `EnvelopeLooseningQueued(uint256,uint256)` | ui: /for-curators (console tab): queue loosening |
+| StrategyRegistry | event | `EnvelopeTightened(uint256)` | ui: /for-curators (console tab): tighten envelope |
 | StrategyRegistry | event | `FactorySet(address)` | internal |
-| StrategyRegistry | event | `StrategyRegistered(uint256,address)` | ui: /for-curators/register: step 2 simulate then sign |
-| StrategyRegistry | event | `StrategyVaultBound(uint256,address)` | ui: /for-curators/register: step 3 simulate then sign |
+| StrategyRegistry | event | `StrategyRegistered(uint256,address)` | ui: /for-curators (register tab): step 2 simulate then sign |
+| StrategyRegistry | event | `StrategyVaultBound(uint256,address)` | ui: /for-curators (register tab): step 3 simulate then sign |
 | StrategyRegistry | error | `FactoryAlreadySet()` | internal |
-| StrategyRegistry | error | `InvalidParams()` | ui: /for-curators/register: error catalog |
-| StrategyRegistry | error | `NavLossFloorTooLow(int24,int24)` | ui: /for-curators/register: error catalog |
-| StrategyRegistry | error | `NoPendingChange()` | ui: /for-curators/console: error catalog |
-| StrategyRegistry | error | `NotTighter()` | ui: /for-curators/console: error catalog |
+| StrategyRegistry | error | `InvalidParams()` | ui: /for-curators (register tab): error catalog |
+| StrategyRegistry | error | `NavLossFloorTooLow(int24,int24)` | ui: /for-curators (register tab): error catalog |
+| StrategyRegistry | error | `NoPendingChange()` | ui: /for-curators (console tab): error catalog |
+| StrategyRegistry | error | `NotTighter()` | ui: /for-curators (console tab): error catalog |
 | StrategyRegistry | error | `StrategyAlreadyBound()` | internal |
-| StrategyRegistry | error | `TimelockNotReady()` | ui: /for-curators/console: error catalog |
-| StrategyRegistry | error | `Unauthorized()` | ui: /for-curators/console: error catalog |
-| StrategyRegistry | error | `UnknownStrategy()` | ui: /for-curators/register: error catalog |
-| StrategyRegistry | error | `ZeroDailyNavLossBudget()` | ui: /for-curators/register: error catalog |
-| StrategyRegistry | error | `DailyNavLossBudgetTooHigh(uint32,uint32)` | ui: /for-curators/register: error catalog |
-| StrategyRegistry | error | `NavLossFloorExceedsBudget(int24,uint32)` | ui: /for-curators/register: error catalog |
+| StrategyRegistry | error | `TimelockNotReady()` | ui: /for-curators (console tab): error catalog |
+| StrategyRegistry | error | `Unauthorized()` | ui: /for-curators (console tab): error catalog |
+| StrategyRegistry | error | `UnknownStrategy()` | ui: /for-curators (register tab): error catalog |
+| StrategyRegistry | error | `ZeroDailyNavLossBudget()` | ui: /for-curators (register tab): error catalog |
+| StrategyRegistry | error | `DailyNavLossBudgetTooHigh(uint32,uint32)` | ui: /for-curators (register tab): error catalog |
+| StrategyRegistry | error | `NavLossFloorExceedsBudget(int24,uint32)` | ui: /for-curators (register tab): error catalog |
 | VaultFactory | function | `PROTOCOL_MAX_FEE_BPS()` | not exposed: Protocol constant with no interface display. |
-| VaultFactory | function | `createVault(uint256,tuple,uint16)` | ui: /for-curators/register: step 3 simulate then sign |
+| VaultFactory | function | `createVault(uint256,tuple,uint16)` | ui: /for-curators (register tab): step 3 simulate then sign |
 | VaultFactory | function | `hook()` | ui: /contracts: address registry |
 | VaultFactory | function | `isVault(address)` | internal |
 | VaultFactory | function | `poolManager()` | ui: /contracts: address registry |
@@ -69,14 +69,14 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | VaultFactory | function | `vaultToStrategyId(address)` | not exposed: Vault-to-strategy lookup with no interface display. |
 | VaultFactory | function | `vaults(uint256)` | ui: /vaults: list |
 | VaultFactory | function | `vaultsLength()` | ui: /vaults: list |
-| VaultFactory | event | `VaultCreated(address,uint256,address,tuple)` | ui: /for-curators/register: step 3 simulate then sign |
+| VaultFactory | event | `VaultCreated(address,uint256,address,tuple)` | ui: /for-curators (register tab): step 3 simulate then sign |
 | VaultFactory | error | `ERC1167FailedCreateClone()` | internal |
-| VaultFactory | error | `HookMismatch()` | ui: /for-curators/register: error catalog |
+| VaultFactory | error | `HookMismatch()` | ui: /for-curators (register tab): error catalog |
 | VaultFactory | error | `InvalidHook()` | internal |
 | VaultFactory | error | `InvalidImplementation()` | internal |
-| VaultFactory | error | `NotCurator()` | ui: /for-curators/register: error catalog |
-| VaultFactory | error | `PoolNotInitialized()` | ui: /for-curators/register: error catalog |
-| VaultFactory | error | `UnknownStrategy()` | ui: /for-curators/register: error catalog |
+| VaultFactory | error | `NotCurator()` | ui: /for-curators (register tab): error catalog |
+| VaultFactory | error | `PoolNotInitialized()` | ui: /for-curators (register tab): error catalog |
+| VaultFactory | error | `UnknownStrategy()` | ui: /for-curators (register tab): error catalog |
 | RudderVault | function | `MINIMUM_LIQUIDITY()` | not exposed: Protocol constant with no interface display. |
 | RudderVault | function | `PROTOCOL_MAX_FEE_BPS()` | not exposed: Protocol constant with no interface display. |
 | RudderVault | function | `PROTOCOL_MAX_PRICE_IMPACT_BPS()` | not exposed: Protocol constant with no interface display. |
@@ -88,7 +88,7 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | RudderVault | function | `baseHold1PerShare()` | ui: /vaults/[id]: stats |
 | RudderVault | function | `baseHoldValuePerShare()` | ui: /vaults/[id]: stats |
 | RudderVault | function | `baseNavPerShare()` | ui: /vaults/[id]: stats |
-| RudderVault | function | `claimFees()` | ui: /for-curators/console: claim fees |
+| RudderVault | function | `claimFees()` | ui: /for-curators (console tab): claim fees |
 | RudderVault | function | `cumulativeAlpha()` | ui: /vaults/[id]: stats |
 | RudderVault | function | `curator()` | ui: /vaults/[id]: header |
 | RudderVault | function | `currency0()` | ui: /vaults/[id]: header |
@@ -105,14 +105,14 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | RudderVault | function | `lastRebalanceTimestamp()` | ui: /vaults/[id]: stats |
 | RudderVault | function | `name()` | ui: /vaults/[id]: header |
 | RudderVault | function | `oracleBootstrapped()` | ui: /vaults/[id]: status |
-| RudderVault | function | `pendingFees0()` | ui: /for-curators/console: pending fees |
-| RudderVault | function | `pendingFees1()` | ui: /for-curators/console: pending fees |
-| RudderVault | function | `pokeAlpha()` | ui: /for-curators/console: alpha panel |
+| RudderVault | function | `pendingFees0()` | ui: /for-curators (console tab): pending fees |
+| RudderVault | function | `pendingFees1()` | ui: /for-curators (console tab): pending fees |
+| RudderVault | function | `pokeAlpha()` | ui: /for-curators (console tab): alpha panel |
 | RudderVault | function | `poolKey()` | ui: /vaults/[id]: header |
 | RudderVault | function | `poolManager()` | ui: /contracts: address registry |
 | RudderVault | function | `positionLiquidity()` | ui: /vaults/[id]: holdings |
 | RudderVault | function | `rangeSet()` | ui: /vaults/[id]: status |
-| RudderVault | function | `rebalance(int24,int24)` | ui: /vaults/[id]: rebalance form |
+| RudderVault | function | `rebalance(int24,int24)` | ui: /for-curators (console tab): rebalance planner |
 | RudderVault | function | `registry()` | ui: /contracts: address registry |
 | RudderVault | function | `strategyId()` | ui: /vaults/[id]: header |
 | RudderVault | function | `symbol()` | ui: /vaults/[id]: header |
@@ -149,12 +149,12 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | RudderVault | error | `InvalidCenterShift(int24,int24)` | ui: /vaults/[id]: error catalog |
 | RudderVault | error | `InvalidInit()` | internal |
 | RudderVault | error | `InvalidInitialization()` | internal |
-| RudderVault | error | `InvalidParams()` | ui: /for-curators/register: error catalog |
+| RudderVault | error | `InvalidParams()` | ui: /for-curators (register tab): error catalog |
 | RudderVault | error | `InvalidRangeWidth(int24,int24)` | ui: /vaults/[id]: error catalog |
 | RudderVault | error | `LiquidityOverflow()` | internal |
 | RudderVault | error | `MinLiquidityLocked()` | ui: /deposits: deposit drawer |
 | RudderVault | error | `NavLossTooLarge(int24,int24)` | ui: /vaults/[id]: error catalog |
-| RudderVault | error | `NotCurator()` | ui: /for-curators/console: error catalog |
+| RudderVault | error | `NotCurator()` | ui: /for-curators (console tab): error catalog |
 | RudderVault | error | `NotInitializing()` | internal |
 | RudderVault | error | `NotPoolManager()` | internal |
 | RudderVault | error | `OracleBad()` | ui: /vaults/[id]: error catalog |
@@ -168,10 +168,10 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | RudderVault | error | `TickNotAligned()` | ui: /vaults/[id]: error catalog |
 | RudderVault | error | `TokenNotERC20()` | internal |
 | RudderVault | error | `ZeroAmount()` | ui: /deposits: deposit drawer |
-| RudderVault | function | `lossBucket()` | ui: /for-curators/console: loss bucket panel |
-| RudderVault | function | `lastBucketUpdate()` | ui: /for-curators/console: loss bucket panel |
-| RudderVault | event | `LossBucketUpdated(uint256,uint256,uint256)` | ui: /for-curators/console: loss bucket panel |
-| RudderVault | error | `DailyNavLossBudgetExceeded(uint256,uint256,uint256)` | ui: /for-curators/console: loss bucket panel |
+| RudderVault | function | `lossBucket()` | ui: /for-curators (console tab): loss bucket panel |
+| RudderVault | function | `lastBucketUpdate()` | ui: /for-curators (console tab): loss bucket panel |
+| RudderVault | event | `LossBucketUpdated(uint256,uint256,uint256)` | ui: /for-curators (console tab): loss bucket panel |
+| RudderVault | error | `DailyNavLossBudgetExceeded(uint256,uint256,uint256)` | ui: /for-curators (console tab): loss bucket panel |
 | VaultMigrator | function | `migrate(address,address)` | ui: /deposits: migrate drawer |
 | VaultMigrator | event | `Migrated(address,address,address,uint256,uint256,uint256)` | ui: /deposits: activity feed |
 | VaultMigrator | error | `AddressEmptyCode(address)` | internal |
@@ -208,7 +208,7 @@ Deployment blocks and the deployed commit hash are recorded in `contracts/deploy
 | RudderHook | function | `vaultFactory()` | ui: /contracts: address registry |
 | RudderHook | error | `FactoryAlreadySet()` | internal |
 | RudderHook | error | `IntervalTooShort(uint256,uint256,uint256)` | not exposed: Library guard already surfaced by a mapped validation rule. |
-| RudderHook | error | `InvalidParams()` | ui: /for-curators/console: error catalog |
+| RudderHook | error | `InvalidParams()` | ui: /for-curators (console tab): error catalog |
 | RudderHook | error | `InvalidRangeWidth(int24,int24)` | not exposed: Library guard already surfaced by a mapped validation rule. |
 | RudderHook | error | `OnlyVault()` | internal |
 | RudderHook | error | `Paused()` | ui: /deposits: deposit drawer |

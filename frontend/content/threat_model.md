@@ -54,10 +54,10 @@ A row proves the listed mutant is killed in the local suite; it does not claim a
 
 | Criterion | Where to look | Limit of the evidence |
 | --- | --- | --- |
-| Problem and solution | [README problem framing](/docs/index/), [three-way comparison](/docs/index/#compare-the-choices), [demo script](/docs/demo/) | Written comparison, not user research |
+| Problem and solution | [README problem framing](/docs/index/), [prior-art comparison](/docs/prior-art/), [demo script](/docs/demo/) | Written comparison, not user research |
 | Technical execution | [Attack and defense](#attack-and-defense), [`evidence/mutation.md`](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md), [`docs/CLAIMS.md`](/docs/claims/) | Local mutants and tests, not an audit |
 | v4 hook use | [`RudderHook`](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderHook.sol), [mutant-killed hook gate](https://github.com/Sendi0011/Rudder/blob/main/evidence/mutation.md), [deployed hook](/docs/deployments/) | Testnet deployment |
-| User path | [`/try` walkthrough](/docs/index/#try-it-in-two-minutes), [`/proof` simulation](https://github.com/Sendi0011/Rudder/tree/main/frontend/src/app/proof), [video outline](/docs/video/) | Simulations send no transaction |
+| User path | [local run](/docs/index/#run-it-locally), [`/proof` simulation](https://github.com/Sendi0011/Rudder/tree/main/frontend/src/app/proof), [video outline](/docs/video/) | Simulations send no transaction |
 | Real-world operation | [broadcast hashes](/docs/deployments/#transaction-hashes), [verification log](/docs/deployments/#verification-log), [recorded fork result](/docs/deployments/#checks-before-broadcast) | Testnet only |
 | Partners | [Partner integrations](/docs/index/#partner-integrations) | None claimed |
 
@@ -67,8 +67,8 @@ No score is assigned here. The table points to records a reviewer can run or rea
 
 See [`KNOWN_LIMITATIONS.md`](/docs/known_limitations/) for the maintained list. The main boundaries are:
 the hold benchmark overstates skill, the NAV-loss bound and daily bucket are rebalance-accounting
-guards rather than market drawdown protection, every price-impact guard uses the tighter of the
-curator's limit up to `10_000` bps and the `50` bps protocol cap
+guards rather than market drawdown protection, the vault's deposit and rebalance paths use the
+tighter of the curator's limit and the `50` bps protocol cap while external swappers are not capped
 ([source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/libraries/EnvelopeLib.sol), [source](https://github.com/Sendi0011/Rudder/raw/main/contracts/src/RudderVault.sol)),
 the leaderboard is size-blind, there is no high-water mark, the contracts are on a testnet, and there
 is no third-party audit.

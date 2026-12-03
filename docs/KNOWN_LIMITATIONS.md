@@ -19,9 +19,9 @@ each item is either an accepted design trade-off or work that is not yet done.
   recipient; the vault never pushes tokens to the recipient, so a reverting recipient cannot block
   LP withdrawals.
 - **Initial deposit bootstraps the oracle.** A pool has no TWAP before it has liquidity to swap
-  against, so the vault's initial deposit and initial range-set bypass the oracle-readiness gate. Every
-  later deposit and rebalance requires a ready oracle; the exemption is a one-way flag that
-  never re-opens.
+  against, so the vault's initial deposit and initial range-set bypass the oracle-readiness gate. The
+  one-way exemption clears only when a later deposit or rebalance runs with a ready oracle; swaps
+  alone do not clear it. Oracle failure still cannot block a withdrawal.
 - **Deposits are priced at the TWAP.** Spot can differ by about `1%` (`109` bps in the recorded guard
   case) before the deposit reverts; see [`evidence/deposit_guard.json`](../evidence/deposit_guard.json).
 - **The leaderboard is size-blind.** Alpha is a dimensionless return, so a single-LP vault can be used

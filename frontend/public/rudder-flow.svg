@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" role="img" aria-labelledby="title desc">
+  <title id="title">Rudder vault and hook flow</title>
+  <desc id="desc">LP deposits become vault shares. Curator ranges pass through envelope checks, the PoolManager and RudderHook, which records a TWAP used by the vault. Withdrawals redeem shares independently.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101b27"/><stop offset="1" stop-color="#172b36"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#6bb8a4"/></marker>
+    <style>
+      text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#edf4ef}.title{font-size:25px;font-weight:700}.label{font-size:17px;font-weight:650}.small{font-size:13px;fill:#b4c6c2}.node{fill:#203541;stroke:#467568;stroke-width:2}.accent{fill:#203e3d;stroke:#74c4a8}.line{fill:none;stroke:#6bb8a4;stroke-width:3;marker-end:url(#arrow)}.muted{fill:none;stroke:#82949a;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1120" height="470" rx="24" fill="url(#bg)"/>
+  <text x="40" y="48" class="title">Rudder · bounded curator delegation</text>
+  <rect x="40" y="100" width="170" height="78" rx="14" class="node"/><text x="125" y="134" text-anchor="middle" class="label">LP deposit</text><text x="125" y="157" text-anchor="middle" class="small">token0 + token1</text>
+  <rect x="285" y="100" width="170" height="78" rx="14" class="node"/><text x="370" y="134" text-anchor="middle" class="label">Vault shares</text><text x="370" y="157" text-anchor="middle" class="small">custody stays in vault</text>
+  <path d="M210 139h68" class="line"/>
+  <rect x="40" y="282" width="170" height="78" rx="14" class="node"/><text x="125" y="316" text-anchor="middle" class="label">Curator</text><text x="125" y="339" text-anchor="middle" class="small">proposes a range</text>
+  <rect x="285" y="282" width="190" height="78" rx="14" class="accent"/><text x="380" y="316" text-anchor="middle" class="label">Vault envelope</text><text x="380" y="339" text-anchor="middle" class="small">checks every rebalance</text>
+  <path d="M210 321h58" class="line"/>
+  <rect x="555" y="282" width="190" height="78" rx="14" class="node"/><text x="650" y="316" text-anchor="middle" class="label">v4 PoolManager</text><text x="650" y="339" text-anchor="middle" class="small">liquidity position</text>
+  <path d="M475 321h68" class="line"/>
+  <rect x="825" y="282" width="245" height="78" rx="14" class="accent"/><text x="947" y="316" text-anchor="middle" class="label">RudderHook</text><text x="947" y="339" text-anchor="middle" class="small">gates adds · samples pre-swap tick</text>
+  <path d="M745 321h68" class="line"/>
+  <rect x="825" y="100" width="245" height="78" rx="14" class="node"/><text x="947" y="134" text-anchor="middle" class="label">TWAP observation ring</text><text x="947" y="157" text-anchor="middle" class="small">feeds vault checks and accounting</text>
+  <path d="M947 282V190" class="line"/><path d="M825 139H480Q465 139 465 154V250Q465 265 480 265H800Q815 265 815 250V178" class="muted"/>
+  <rect x="555" y="100" width="190" height="78" rx="14" class="node"/><text x="650" y="134" text-anchor="middle" class="label">Withdrawal</text><text x="650" y="157" text-anchor="middle" class="small">redeems shares pro rata</text>
+  <path d="M455 139h88" class="muted"/><text x="545" y="216" class="small">oracle-independent exit</text>
+  <text x="40" y="425" class="small">Policy is on-chain; the curator steers within published bounds and never receives custody.</text>
+</svg>

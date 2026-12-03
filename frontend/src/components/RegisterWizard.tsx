@@ -66,7 +66,7 @@ const ENVELOPE_FIELDS: readonly {
   {
     key: "maxPriceImpactBps",
     label: "Price-impact cap",
-    hint: "Highest price impact allowed on a rebalance.",
+    hint: "Highest price impact allowed on a rebalance; the protocol cap is 50 bps.",
     suffix: "bps",
   },
   {

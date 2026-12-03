@@ -7,7 +7,7 @@ Rudder's claim is the combination, in one vault system, of:
 - a per-vault mandate stored in a registry (`contracts/src/StrategyRegistry.sol:115-140`); <!-- claim:PA-001 -->
 - several bounds at once: range width, centre shift, minimum rebalance interval, TWAP distance and price impact (`contracts/src/libraries/EnvelopeLib.sol:50-69`, `contracts/src/RudderVault.sol:372-387`, `contracts/src/RudderHook.sol:290-293`); <!-- claim:PA-002 -->
 - instant tightening with a delayed loosening path (`contracts/src/StrategyRegistry.sol:114-140`); <!-- claim:PA-003 -->
-- exits that do not consult oracle state, a registry or an unbounded loop (`contracts/src/RudderVault.sol:313-329`, `contracts/src/RudderVault.sol:717-732`, `contracts/test/WithdrawIndependence.t.sol`); <!-- claim:PA-004 -->
+- exits that remain available when oracle state is unhealthy or registry reads fail, degrading to zero fee and pro-rata settlement (`contracts/src/RudderVault.sol:313-342`, `contracts/src/RudderVault.sol:717-732`, `contracts/test/WithdrawIndependence.t.sol`); <!-- claim:PA-004 -->
 - performance fees charged per depositor against that depositor's hold basket (`contracts/src/RudderVault.sol:313-324`, `contracts/src/libraries/NAVMath.sol:32-43`); and <!-- claim:PA-005 -->
 - a flow-invariant alpha ranking that scores vault return against the hold benchmark (`contracts/src/StrategyRegistry.sol:157-189`, `evidence/flow_invariance.json`). <!-- claim:PA-006 -->
 
@@ -72,6 +72,17 @@ Keyword search under-reports. Zero hits is not proof of absence. The directory `
 - Repository reads are scoped to the files named above. A missing fee or track-record mechanism means none was found in those files, not none anywhere in a project.
 - Directory `Cohort` values are builder cohorts, not necessarily hookathon numbers.
 - The Rudder claim elements are backed by the code and tests named in "The claim"; no external project row is treated as a legal or priority judgment.
+
+## How to describe the difference
+
+Use these lines only when a reviewer names the project. They are comparisons to the code read above,
+not priority claims.
+
+| If asked about | Say |
+| --- | --- |
+| Invariant | Invariant bounds tick lower, upper and minimum width. Rudder adds a seven-field per-vault envelope, instant tightening with delayed loosening, and hook-side rechecks of width, TWAP distance and interval. |
+| CoPool Hook | CoPool checks delegated balances and pooled liquidity. Rudder keeps share-based pro-rata exits and charges fees per depositor against a hold basket. |
+| TickRangeHook or M0 | Those gate manager-set tick bounds. Rudder also bounds centre shift, interval, price impact, NAV loss and TWAP distance. |
 
 ## What we do not claim
 

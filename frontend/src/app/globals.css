@@ -100,13 +100,14 @@ button:disabled {
 .logo-image {
   display: inline-flex;
   align-items: center;
+  gap: 0.55rem;
 }
 
 .logo-image img {
   display: block;
-  width: auto;
-  max-width: 7rem;
+  width: 1.75rem;
   height: 1.75rem;
+  flex: 0 0 auto;
 }
 
 .status-bar {

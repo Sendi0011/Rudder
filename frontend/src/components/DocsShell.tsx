@@ -89,6 +89,10 @@ const components: Components = {
       </div>
     );
   },
+  img({ src, alt }) {
+    if (!src) return null;
+    return <img src={src} alt={alt ?? ""} loading="lazy" />;
+  },
   pre({ children }) {
     return <CodeBlock>{children}</CodeBlock>;
   },

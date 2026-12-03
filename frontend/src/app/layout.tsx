@@ -23,7 +23,11 @@ export const metadata: Metadata = {
   },
   description:
     "Curators steer an LP range inside on-chain limits. Deposits and exits stay yours; a rebalance outside the limits is rejected.",
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
   openGraph: {
     title: "Rudder — curated liquidity inside published limits",
     description:

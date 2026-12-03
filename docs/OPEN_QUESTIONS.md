@@ -5,8 +5,8 @@ Kept short and current.
 
 ## Open
 
-- **Live app URL.** Not added. The two-minute path in [`README`](../README.md#try-it-in-two-minutes)
-  is ready for a hosted URL.
+- **Live app URL.** Add the final Vercel URL to the submission when the deployment is published. The
+  local path is in [`README`](../README.md#run-it-locally).
 - **Demo video URL.** Not added. The recording outline is in [`VIDEO.md`](VIDEO.md).
 - **No third-party audit.** The code has unit, integration, fuzz and stateful invariant tests, but no
   external review. See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md).
@@ -30,7 +30,8 @@ Kept short and current.
   pointer drift — see `FEEDBACK.md §8`).
 - **Oracle bootstrap.** A pool cannot have a TWAP before it has liquidity to swap against, so the
   vault's initial deposit and initial range-set bypass the "oracle ready" gate; every subsequent
-  deposit/rebalance requires a ready oracle. The exemption is a one-way flag (see `KNOWN_LIMITATIONS.md`).
+  deposit/rebalance requires a ready oracle. The one-way exemption clears only when one of those
+  paths runs with a ready oracle (see `KNOWN_LIMITATIONS.md`).
 - **NAV-loss bound reachability.** Positions are valued at the TWAP before and after a rebalance, so
   a same-price re-centre preserves NAV to first order; the bound realistically only catches
   rounding. Envelope authors should not rely on it for large drawdown protection.

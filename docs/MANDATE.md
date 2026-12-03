@@ -9,7 +9,8 @@ scope is narrow and local to this repository.
   TWAP distance, price impact, NAV-loss floor and daily NAV-loss budget.
 - Instant envelope tightening and delayed loosening through the strategy curator.
 - Deposits and rebalances gated by a cumulative-tick TWAP with one sample per block timestamp.
-- Exits that do not consult oracle state, a registry or an unbounded loop.
+- Exits that remain available if oracle or registry reads fail; unavailable fee inputs fall back to
+  zero fee and pro-rata settlement, without curator approval or an unbounded loop.
 - A performance fee charged per depositor against that depositor's hold basket.
 - An on-chain alpha accumulator used for ranking; AUM and volume do not enter the score.
 
@@ -67,7 +68,8 @@ reported together as tracking measurements, with the local tolerance stated in
 ## Out of scope
 
 - No audit, security review or deployment-readiness assertion.
-- No live-network deployment has been broadcast from this repository.
+- No mainnet deployment has been broadcast. The Unichain Sepolia testnet broadcast is recorded in
+  [`DEPLOYMENTS.md`](DEPLOYMENTS.md).
 - No partner SDK, adapter, route or partner-specific callback.
 - No dynamic-fee surcharge, ZK circuit or off-chain score feed.
 - No guarantee of profit, no capital protection and no claim of global priority.

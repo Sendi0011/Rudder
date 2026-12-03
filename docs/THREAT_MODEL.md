@@ -54,10 +54,10 @@ A row proves the listed mutant is killed in the local suite; it does not claim a
 
 | Criterion | Where to look | Limit of the evidence |
 | --- | --- | --- |
-| Problem and solution | [README problem framing](../README.md), [three-way comparison](../README.md#compare-the-choices), [demo script](DEMO.md) | Written comparison, not user research |
+| Problem and solution | [README problem framing](../README.md), [prior-art comparison](prior-art.md), [demo script](DEMO.md) | Written comparison, not user research |
 | Technical execution | [Attack and defense](#attack-and-defense), [`evidence/mutation.md`](../evidence/mutation.md), [`docs/CLAIMS.md`](CLAIMS.md) | Local mutants and tests, not an audit |
 | v4 hook use | [`RudderHook`](../contracts/src/RudderHook.sol), [mutant-killed hook gate](../evidence/mutation.md), [deployed hook](DEPLOYMENTS.md) | Testnet deployment |
-| User path | [`/try` walkthrough](../README.md#try-it-in-two-minutes), [`/proof` simulation](https://github.com/Sendi0011/Rudder/tree/main/frontend/src/app/proof), [video outline](VIDEO.md) | Simulations send no transaction |
+| User path | [local run](../README.md#run-it-locally), [`/proof` simulation](https://github.com/Sendi0011/Rudder/tree/main/frontend/src/app/proof), [video outline](VIDEO.md) | Simulations send no transaction |
 | Real-world operation | [broadcast hashes](DEPLOYMENTS.md#transaction-hashes), [verification log](DEPLOYMENTS.md#verification-log), [recorded fork result](DEPLOYMENTS.md#checks-before-broadcast) | Testnet only |
 | Partners | [Partner integrations](../README.md#partner-integrations) | None claimed |
 
@@ -67,8 +67,8 @@ No score is assigned here. The table points to records a reviewer can run or rea
 
 See [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for the maintained list. The main boundaries are:
 the hold benchmark overstates skill, the NAV-loss bound and daily bucket are rebalance-accounting
-guards rather than market drawdown protection, every price-impact guard uses the tighter of the
-curator's limit up to `10_000` bps and the `50` bps protocol cap
+guards rather than market drawdown protection, the vault's deposit and rebalance paths use the
+tighter of the curator's limit and the `50` bps protocol cap while external swappers are not capped
 ([source](../contracts/src/libraries/EnvelopeLib.sol), [source](../contracts/src/RudderVault.sol)),
 the leaderboard is size-blind, there is no high-water mark, the contracts are on a testnet, and there
 is no third-party audit.
