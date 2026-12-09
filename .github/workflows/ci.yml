@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [ main ]
+    branches: [ main, post-submission/provable-loss ]
   pull_request:
     branches: [ main ]
 jobs:
